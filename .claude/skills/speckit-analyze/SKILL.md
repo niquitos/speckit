@@ -1,7 +1,7 @@
 ---
 name: "speckit-analyze"
-description: "Perform a non-destructive cross-artifact consistency and quality analysis across spec.md, plan.md, and tasks.md after task generation."
-argument-hint: "Optional focus areas for analysis"
+description: "Выполнить неразрушающий кросс-артефактный анализ согласованности и качества по spec.md, plan.md и tasks.md после генерации задач."
+argument-hint: "Необязательные области фокусировки для анализа"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
@@ -11,27 +11,27 @@ disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Предварительные проверки
 
-**Check for extension hooks (before analysis)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_analyze` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (перед анализом)**:
+- Проверить, существует ли файл `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.before_analyze`
+- Если YAML не удаётся разобрать или он некорректен, пропустить проверку хуков молча и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно равно null/пусто, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
     ## Extension Hooks
 
@@ -42,7 +42,7 @@ You **MUST** consider the user input before proceeding (if not empty).
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
     ## Extension Hooks
 
@@ -50,123 +50,123 @@ You **MUST** consider the user input before proceeding (if not empty).
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Goal.
+    Дождаться результата выполнения команды хука перед переходом к Цели.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить молча
 
-## Goal
+## Цель
 
-Identify inconsistencies, duplications, ambiguities, and underspecified items across the three core artifacts (`spec.md`, `plan.md`, `tasks.md`) before implementation. This command MUST run only after `/speckit-tasks` has successfully produced a complete `tasks.md`.
+Выявить несоответствия, дублирования, неоднозначности и недостаточно специфицированные элементы в трёх основных артефактах (`spec.md`, `plan.md`, `tasks.md`) перед реализацией. Эта команда ДОЛЖНА выполняться только после того, как `/speckit-tasks` успешно сформировал полный `tasks.md`.
 
-## Operating Constraints
+## Ограничения выполнения
 
-**STRICTLY READ-ONLY**: Do **not** modify any files. Output a structured analysis report. Offer an optional remediation plan (user must explicitly approve before any follow-up editing commands would be invoked manually).
+**СТРОГО ТОЛЬКО ЧТЕНИЕ**: **Не** изменять никакие файлы. Вывести структурированный аналитический отчёт. Предложить опциональный план исправлений (пользователь должен явно одобрить его перед тем, как какие-либо последующие команды редактирования будут вызваны вручную).
 
-**Constitution Authority**: The project constitution (`.specify/memory/constitution.md`) is **non-negotiable** within this analysis scope. Constitution conflicts are automatically CRITICAL and require adjustment of the spec, plan, or tasks—not dilution, reinterpretation, or silent ignoring of the principle. If a principle itself needs to change, that must occur in a separate, explicit constitution update outside `/speckit-analyze`.
+**Авторитет конституции**: Конституция проекта (`.specify/memory/constitution.md`) **не подлежит обсуждению** в рамках данного анализа. Конфликты с конституцией автоматически получают уровень CRITICAL и требуют корректировки спецификации, плана или задач — а не размытия, переинтерпретации или молчаливого игнорирования принципа. Если сам принцип требует изменения, это должно происходить в рамках отдельного явного обновления конституции вне `/speckit-analyze`.
 
-## Execution Steps
+## Шаги выполнения
 
-### 1. Initialize Analysis Context
+### 1. Инициализация контекста анализа
 
-Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` once from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS. Derive absolute paths:
+Запустить `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` один раз из корня репозитория и разобрать JSON для FEATURE_DIR и AVAILABLE_DOCS. Определить абсолютные пути:
 
 - SPEC = FEATURE_DIR/spec.md
 - PLAN = FEATURE_DIR/plan.md
 - TASKS = FEATURE_DIR/tasks.md
 
-Abort with an error message if any required file is missing (instruct the user to run missing prerequisite command).
-For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+Прервать выполнение с сообщением об ошибке, если отсутствует какой-либо обязательный файл (указать пользователю запустить недостающую prerequisite-команду).
+Для одинарных кавычек в аргументах, таких как "I'm Groot", использовать синтаксис экранирования: например, 'I'\''m Groot' (или по возможности двойные кавычки: "I'm Groot").
 
-### 2. Load Artifacts (Progressive Disclosure)
+### 2. Загрузка артефактов (прогрессивное раскрытие)
 
-Load only the minimal necessary context from each artifact:
+Загрузить только минимально необходимый контекст из каждого артефакта:
 
-**From spec.md:**
+**Из spec.md:**
 
-- Overview/Context
-- Functional Requirements
-- Success Criteria (measurable outcomes — e.g., performance, security, availability, user success, business impact)
-- User Stories
-- Edge Cases (if present)
+- Обзор/контекст
+- Функциональные требования
+- Критерии успеха (измеримые результаты — например, производительность, безопасность, доступность, успешность пользователей, бизнес-эффект)
+- Пользовательские истории
+- Пограничные случаи (если присутствуют)
 
-**From plan.md:**
+**Из plan.md:**
 
-- Architecture/stack choices
-- Data Model references
-- Phases
-- Technical constraints
+- Выбор архитектуры/стека
+- Ссылки на модель данных
+- Фазы
+- Технические ограничения
 
-**From tasks.md:**
+**Из tasks.md:**
 
-- Task IDs
-- Descriptions
-- Phase grouping
-- Parallel markers [P]
-- Referenced file paths
+- Идентификаторы задач
+- Описания
+- Группировка по фазам
+- Маркеры параллельности [P]
+- Указанные пути к файлам
 
-**From constitution:**
+**Из конституции:**
 
-- Load `.specify/memory/constitution.md` for principle validation
+- Загрузить `.specify/memory/constitution.md` для валидации принципов
 
-### 3. Build Semantic Models
+### 3. Построение семантических моделей
 
-Create internal representations (do not include raw artifacts in output):
+Создать внутренние представления (не включать исходные артефакты в вывод):
 
-- **Requirements inventory**: For each Functional Requirement (FR-###) and Success Criterion (SC-###), record a stable key. Use the explicit FR-/SC- identifier as the primary key when present, and optionally also derive an imperative-phrase slug for readability (e.g., "User can upload file" → `user-can-upload-file`). Include only Success Criteria items that require buildable work (e.g., load-testing infrastructure, security audit tooling), and exclude post-launch outcome metrics and business KPIs (e.g., "Reduce support tickets by 50%").
-- **User story/action inventory**: Discrete user actions with acceptance criteria
-- **Task coverage mapping**: Map each task to one or more requirements or stories (inference by keyword / explicit reference patterns like IDs or key phrases)
-- **Constitution rule set**: Extract principle names and MUST/SHOULD normative statements
+- **Реестр требований**: Для каждого функционального требования (FR-###) и критерия успеха (SC-###) зафиксировать стабильный ключ. Использовать явный идентификатор FR-/SC- в качестве первичного ключа, если он присутствует, и дополнительно вывести удобочитаемый слаг в повелительном наклонении (например, "User can upload file" → `user-can-upload-file`). Включать только те критерии успеха, которые требуют реализационной работы (например, инфраструктура нагрузочного тестирования, инструменты аудита безопасности), и исключить метрики пост-запуска и бизнес-KPI (например, "Сократить обращения в поддержку на 50%").
+- **Реестр пользовательских историй/действий**: Дискретные пользовательские действия с критериями приёмки
+- **Отображение покрытия задач**: Сопоставить каждую задачу с одним или несколькими требованиями или историями (определение по ключевым словам / явным шаблонам ссылок, таким как идентификаторы или ключевые фразы)
+- **Набор правил конституции**: Извлечь имена принципов и нормативные утверждения MUST/SHOULD
 
-### 4. Detection Passes (Token-Efficient Analysis)
+### 4. Проходы обнаружения (токен-эффективный анализ)
 
-Focus on high-signal findings. Limit to 50 findings total; aggregate remainder in overflow summary.
+Сосредоточиться на высокосигнальных результатах. Ограничить общее количество до 50 результатов; остаток собрать в сводку переполнения.
 
-#### A. Duplication Detection
+#### A. Обнаружение дублирования
 
-- Identify near-duplicate requirements
-- Mark lower-quality phrasing for consolidation
+- Выявить почти-дублирующиеся требования
+- Отметить менее качественную формулировку для объединения
 
-#### B. Ambiguity Detection
+#### B. Обнаружение неоднозначности
 
-- Flag vague adjectives (fast, scalable, secure, intuitive, robust) lacking measurable criteria
-- Flag unresolved placeholders (TODO, TKTK, ???, `<placeholder>`, etc.)
+- Пометить расплывчатые прилагательные (fast, scalable, secure, intuitive, robust) без измеримых критериев
+- Пометить неразрешённые заглушки (TODO, TKTK, ???, `<placeholder>` и т. д.)
 
-#### C. Underspecification
+#### C. Недоспецификация
 
-- Requirements with verbs but missing object or measurable outcome
-- User stories missing acceptance criteria alignment
-- Tasks referencing files or components not defined in spec/plan
+- Требования с глаголами, но без объекта или измеримого результата
+- Пользовательские истории без привязки к критериям приёмки
+- Задачи, ссылающиеся на файлы или компоненты, не определённые в spec/plan
 
-#### D. Constitution Alignment
+#### D. Соответствие конституции
 
-- Any requirement or plan element conflicting with a MUST principle
-- Missing mandated sections or quality gates from constitution
+- Любое требование или элемент плана, конфликтующий с принципом MUST
+- Отсутствующие обязательные разделы или контрольные точки качества из конституции
 
-#### E. Coverage Gaps
+#### E. Пробелы в покрытии
 
-- Requirements with zero associated tasks
-- Tasks with no mapped requirement/story
-- Success Criteria requiring buildable work (performance, security, availability) not reflected in tasks
+- Требования без привязанных задач
+- Задачи без сопоставленного требования/истории
+- Критерии успеха, требующие реализационной работы (производительность, безопасность, доступность), не отражённые в задачах
 
-#### F. Inconsistency
+#### F. Несогласованность
 
-- Terminology drift (same concept named differently across files)
-- Data entities referenced in plan but absent in spec (or vice versa)
-- Task ordering contradictions (e.g., integration tasks before foundational setup tasks without dependency note)
-- Conflicting requirements (e.g., one requires Next.js while other specifies Vue)
+- Расхождение в терминологии (одна концепция названа по-разному в разных файлах)
+- Сущности данных, указанные в плане, но отсутствующие в спецификации (или наоборот)
+- Противоречия в порядке задач (например, интеграционные задачи перед базовыми задачами настройки без отметки зависимости)
+- Конфликтующие требования (например, одно требует Next.js, а другое указывает Vue)
 
-### 5. Severity Assignment
+### 5. Назначение степени серьёзности
 
-Use this heuristic to prioritize findings:
+Использовать следующую эвристику для приоритизации результатов:
 
-- **CRITICAL**: Violates constitution MUST, missing core spec artifact, or requirement with zero coverage that blocks baseline functionality
-- **HIGH**: Duplicate or conflicting requirement, ambiguous security/performance attribute, untestable acceptance criterion
-- **MEDIUM**: Terminology drift, missing non-functional task coverage, underspecified edge case
-- **LOW**: Style/wording improvements, minor redundancy not affecting execution order
+- **CRITICAL**: Нарушает принцип MUST конституции, отсутствует основной артефакт спецификации, или требование с нулевым покрытием, блокирующее базовую функциональность
+- **HIGH**: Дублирующее или конфликтующее требование, неоднозначный атрибут безопасности/производительности, непроверяемый критерий приёмки
+- **MEDIUM**: Расхождение в терминологии, отсутствие покрытия нефункциональных задач, недоспецифицированный пограничный случай
+- **LOW**: Улучшения стиля/формулировок, незначительная избыточность, не влияющая на порядок выполнения
 
-### 6. Produce Compact Analysis Report
+### 6. Формирование компактного аналитического отчёта
 
-Output a Markdown report (no file writes) with the following structure:
+Вывести Markdown-отчёт (без записи в файлы) со следующей структурой:
 
 ## Specification Analysis Report
 
@@ -174,50 +174,50 @@ Output a Markdown report (no file writes) with the following structure:
 |----|----------|----------|-------------|---------|----------------|
 | A1 | Duplication | HIGH | spec.md:L120-134 | Two similar requirements ... | Merge phrasing; keep clearer version |
 
-(Add one row per finding; generate stable IDs prefixed by category initial.)
+(Добавить по одной строке на каждый результат; генерировать стабильные идентификаторы с префиксом — начальная буква категории.)
 
-**Coverage Summary Table:**
+**Таблица сводки покрытия:**
 
 | Requirement Key | Has Task? | Task IDs | Notes |
 |-----------------|-----------|----------|-------|
 
-**Constitution Alignment Issues:** (if any)
+**Проблемы соответствия конституции:** (если есть)
 
-**Unmapped Tasks:** (if any)
+**Несопоставленные задачи:** (если есть)
 
-**Metrics:**
+**Метрики:**
 
-- Total Requirements
-- Total Tasks
-- Coverage % (requirements with >=1 task)
-- Ambiguity Count
-- Duplication Count
-- Critical Issues Count
+- Всего требований
+- Всего задач
+- Покрытие % (требования с >=1 задачей)
+- Количество неоднозначностей
+- Количество дублирований
+- Количество критических проблем
 
-### 7. Provide Next Actions
+### 7. Предоставление следующих действий
 
-At end of report, output a concise Next Actions block:
+В конце отчёта вывести краткий блок «Следующие действия»:
 
-- If CRITICAL issues exist: Recommend resolving before `/speckit-implement`
-- If only LOW/MEDIUM: User may proceed, but provide improvement suggestions
-- Provide explicit command suggestions: e.g., "Run /speckit-specify with refinement", "Run /speckit-plan to adjust architecture", "Manually edit tasks.md to add coverage for 'performance-metrics'"
+- Если есть проблемы CRITICAL: рекомендовать разрешить их перед `/speckit-implement`
+- Если только LOW/MEDIUM: пользователь может продолжать, но предоставить предложения по улучшению
+- Привести явные рекомендации по командам: например, «Запустить /speckit-specify с уточнением», «Запустить /speckit-plan для корректировки архитектуры», «Вручную отредактировать tasks.md, добавив покрытие для 'performance-metrics'»
 
-### 8. Offer Remediation
+### 8. Предложение исправлений
 
-Ask the user: "Would you like me to suggest concrete remediation edits for the top N issues?" (Do NOT apply them automatically.)
+Спросить пользователя: «Хотите ли вы, чтобы я предложил конкретные правки для исправления топ-N проблем?» (НЕ применять их автоматически.)
 
-### 9. Check for extension hooks
+### 9. Проверка хуков расширений
 
-After reporting, check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_analyze` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+После отчётности проверить, существует ли файл `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.after_analyze`
+- Если YAML не удаётся разобрать или он некорректен, пропустить проверку хуков молча и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно равно null/пусто, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
     ## Extension Hooks
 
@@ -228,7 +228,7 @@ After reporting, check if `.specify/extensions.yml` exists in the project root.
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
     ## Extension Hooks
 
@@ -236,25 +236,25 @@ After reporting, check if `.specify/extensions.yml` exists in the project root.
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить молча
 
-## Operating Principles
+## Принципы работы
 
-### Context Efficiency
+### Эффективность контекста
 
-- **Minimal high-signal tokens**: Focus on actionable findings, not exhaustive documentation
-- **Progressive disclosure**: Load artifacts incrementally; don't dump all content into analysis
-- **Token-efficient output**: Limit findings table to 50 rows; summarize overflow
-- **Deterministic results**: Rerunning without changes should produce consistent IDs and counts
+- **Минимум высокосигнальных токенов**: Сосредоточиться на практически значимых результатах, а не на исчерпывающей документации
+- **Прогрессивное раскрытие**: Загружать артефакты инкрементно; не выгружать всё содержимое в анализ
+- **Токен-эффективный вывод**: Ограничить таблицу результатов 50 строками; остаток обобщить
+- **Детерминированные результаты**: Повторный запуск без изменений должен давать согласованные идентификаторы и подсчёты
 
-### Analysis Guidelines
+### Руководящие принципы анализа
 
-- **NEVER modify files** (this is read-only analysis)
-- **NEVER hallucinate missing sections** (if absent, report them accurately)
-- **Prioritize constitution violations** (these are always CRITICAL)
-- **Use examples over exhaustive rules** (cite specific instances, not generic patterns)
-- **Report zero issues gracefully** (emit success report with coverage statistics)
+- **НИКОГДА не изменять файлы** (это анализ только для чтения)
+- **НИКОГДА не выдумывать отсутствующие разделы** (если они отсутствуют, точно сообщить об этом)
+- **Приоритизировать нарушения конституции** (они всегда CRITICAL)
+- **Использовать примеры вместо исчерпывающих правил** (приводить конкретные случаи, а не общие паттерны)
+- **Изящно отчитываться о нулевых проблемах** (выдать отчёт об успехе со статистикой покрытия)
 
-## Context
+## Контекст
 
 $ARGUMENTS

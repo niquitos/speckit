@@ -1,7 +1,7 @@
 ---
 name: "speckit-clarify"
-description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions and encoding answers back into the spec."
-argument-hint: "Optional areas to clarify in the spec"
+description: "Выявить недостаточно специфицированные области в текущей спецификации функции, задав до 5 целевых уточняющих вопросов и встроив ответы обратно в спецификацию."
+argument-hint: "Необязательные области для уточнения в спецификации"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
@@ -11,244 +11,244 @@ disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Проверки перед выполнением
 
-**Check for extension hooks (before clarification)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_clarify` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (перед уточнением)**:
+- Проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитайте его и найдите записи под ключом `hooks.before_clarify`
+- Если YAML не может быть разобран или недействителен, пропустите проверку хуков молча и продолжите как обычно
+- Отфильтруйте хуки, у которых `enabled` явно равно `false`. Хуки без поля `enabled` считаются включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно null/пустое, считайте хук исполняемым
+  - Если хук определяет непустое `condition`, пропустите хук и оставьте вычисление условия реализации HookExecutor
+- При формировании слеш-команд из имён команд хуков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука выведите следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный пред-хук**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический пред-хук**: {extension}
+    Выполняется: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Дождитесь результата выполнения команды хука перед переходом к Плану.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустите молча
 
-## Outline
+## План
 
-Goal: Detect and reduce ambiguity or missing decision points in the active feature specification and record the clarifications directly in the spec file.
+Цель: обнаружить и устранить неоднозначность или пропущенные точки решений в активной спецификации функции и зафиксировать уточнения непосредственно в файле спецификации.
 
-Note: This clarification workflow is expected to run (and be completed) BEFORE invoking `/speckit-plan`. If the user explicitly states they are skipping clarification (e.g., exploratory spike), you may proceed, but must warn that downstream rework risk increases.
+Примечание: ожидается, что данный рабочий процесс уточнения будет выполнен (и завершён) ДО вызова `/speckit-plan`. Если пользователь явно заявляет, что пропускает уточнение (например, исследовательский спайк), вы можете продолжить, но обязаны предупредить, что риск доработок на последующих этапах возрастает.
 
-Execution steps:
+Шаги выполнения:
 
-1. Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly` from repo root **once** (combined `--json --paths-only` mode / `-Json -PathsOnly`). Parse minimal JSON payload fields:
+1. Выполните `.specify/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly` из корня репозитория **один раз** (комбинированный режим `--json --paths-only` / `-Json -PathsOnly`). Разберите минимальные поля JSON-ответа:
    - `FEATURE_DIR`
    - `FEATURE_SPEC`
-   - (Optionally capture `IMPL_PLAN`, `TASKS` for future chained flows.)
-   - If JSON parsing fails, abort and instruct user to re-run `/speckit-specify` or verify feature branch environment.
-   - For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+   - (Опционально сохраните `IMPL_PLAN`, `TASKS` для будущих цепочек.)
+   - Если разбор JSON не удался, прервите выполнение и поручите пользователю повторно запустить `/speckit-specify` или проверить окружение ветки функции.
+   - Для одинарных кавычек в аргументах вида "I'm Groot" используйте синтаксис экранирования: например, 'I'\''m Groot' (или используйте двойные кавычки: "I'm Groot").
 
-2. Load the current spec file. Perform a structured ambiguity & coverage scan using this taxonomy. For each category, mark status: Clear / Partial / Missing. Produce an internal coverage map used for prioritization (do not output raw map unless no questions will be asked).
+2. Загрузите текущий файл спецификации. Выполните структурированный анализ неоднозначности и покрытия с использованием данной таксономии. Для каждой категории отметьте статус: Ясно / Частично / Отсутствует. Сформируйте внутреннюю карту покрытия для приоритизации (не выводите сырую карту, если будут заданы вопросы).
 
-   Functional Scope & Behavior:
-   - Core user goals & success criteria
-   - Explicit out-of-scope declarations
-   - User roles / personas differentiation
+   Функциональный охват и поведение:
+   - Основные пользовательские цели и критерии успеха
+   - Явные объявления того, что выходит за рамки
+   - Различение пользовательских ролей / персон
 
-   Domain & Data Model:
-   - Entities, attributes, relationships
-   - Identity & uniqueness rules
-   - Lifecycle/state transitions
-   - Data volume / scale assumptions
+   Домен и модель данных:
+   - Сущности, атрибуты, связи
+   - Правила идентичности и уникальности
+   - Жизненный цикл / переходы состояний
+   - Предположения об объёмах данных / масштабе
 
-   Interaction & UX Flow:
-   - Critical user journeys / sequences
-   - Error/empty/loading states
-   - Accessibility or localization notes
+   Взаимодействие и UX-сценарии:
+   - Критические пользовательские сценарии / последовательности
+   - Состояния ошибки / пустые состояния / состояния загрузки
+   - Замечания по доступности или локализации
 
-   Non-Functional Quality Attributes:
-   - Performance (latency, throughput targets)
-   - Scalability (horizontal/vertical, limits)
-   - Reliability & availability (uptime, recovery expectations)
-   - Observability (logging, metrics, tracing signals)
-   - Security & privacy (authN/Z, data protection, threat assumptions)
-   - Compliance / regulatory constraints (if any)
+   Нефункциональные атрибуты качества:
+   - Производительность (целевые задержки, пропускная способность)
+   - Масштабируемость (горизонтальная/вертикальная, пределы)
+   - Надёжность и доступность (аптайм, ожидания восстановления)
+   - Наблюдаемость (логирование, метрики, сигналы трассировки)
+   - Безопасность и конфиденциальность (authN/Z, защита данных, предположения об угрозах)
+   - Ограничения соответствия нормативам / регуляторные требования (если есть)
 
-   Integration & External Dependencies:
-   - External services/APIs and failure modes
-   - Data import/export formats
-   - Protocol/versioning assumptions
+   Интеграция и внешние зависимости:
+   - Внешние сервисы/API и режимы их отказов
+   - Форматы импорта/экспорта данных
+   - Предположения о протоколах/версиях
 
-   Edge Cases & Failure Handling:
-   - Negative scenarios
-   - Rate limiting / throttling
-   - Conflict resolution (e.g., concurrent edits)
+   Граничные случаи и обработка отказов:
+   - Негативные сценарии
+   - Ограничение частоты запросов / троттлинг
+   - Разрешение конфликтов (например, одновременные правки)
 
-   Constraints & Tradeoffs:
-   - Technical constraints (language, storage, hosting)
-   - Explicit tradeoffs or rejected alternatives
+   Ограничения и компромиссы:
+   - Технические ограничения (язык, хранилище, хостинг)
+   - Явные компромиссы или отклонённые альтернативы
 
-   Terminology & Consistency:
-   - Canonical glossary terms
-   - Avoided synonyms / deprecated terms
+   Терминология и согласованность:
+   - Канонические термины глоссария
+   - Исключённые синонимы / устаревшие термины
 
-   Completion Signals:
-   - Acceptance criteria testability
-   - Measurable Definition of Done style indicators
+   Сигналы завершённости:
+   - Тестируемость критериев приёмки
+   - Измеримые показатели в стиле Definition of Done
 
-   Misc / Placeholders:
-   - TODO markers / unresolved decisions
-   - Ambiguous adjectives ("robust", "intuitive") lacking quantification
+   Разное / Заглушки:
+   - Маркеры TODO / неразрешённые решения
+   - Неоднозначные прилагательные ("надёжный", "интуитивный") без количественного обоснования
 
-   For each category with Partial or Missing status, add a candidate question opportunity unless:
-   - Clarification would not materially change implementation or validation strategy
-   - Information is better deferred to planning phase (note internally)
+   Для каждой категории со статусом Частично или Отсутствует добавьте кандидата-вопрос, кроме случаев:
+   - Уточнение существенно не изменит реализацию или стратегию валидации
+   - Информацию лучше отложить на этап планирования (отметьте это внутренне)
 
-3. Generate (internally) a prioritized queue of candidate clarification questions (maximum 5). Do NOT output them all at once. Apply these constraints:
-    - Maximum of 5 total questions across the whole session.
-    - Each question must be answerable with EITHER:
-       - A short multiple‑choice selection (2–5 distinct, mutually exclusive options), OR
-       - A one-word / short‑phrase answer (explicitly constrain: "Answer in <=5 words").
-    - Only include questions whose answers materially impact architecture, data modeling, task decomposition, test design, UX behavior, operational readiness, or compliance validation.
-    - Ensure category coverage balance: attempt to cover the highest impact unresolved categories first; avoid asking two low-impact questions when a single high-impact area (e.g., security posture) is unresolved.
-    - Exclude questions already answered, trivial stylistic preferences, or plan-level execution details (unless blocking correctness).
-    - Favor clarifications that reduce downstream rework risk or prevent misaligned acceptance tests.
-    - If more than 5 categories remain unresolved, select the top 5 by (Impact * Uncertainty) heuristic.
+3. Сформируйте (внутренне) приоритезированную очередь кандидатов-вопросов для уточнения (максимум 5). НЕ выводите их всех сразу. Примените следующие ограничения:
+    - Максимум 5 вопросов за всю сессию.
+    - Каждый вопрос должен допускать ответ ЛИБО:
+       - Выбор из короткого множественного ответа (2–5 различных, взаимоисключающих вариантов), ИЛИ
+       - Ответ в одно слово / короткой фразой (явно ограничьте: "Ответите в <=5 словах").
+    - Включайте только вопросы, чьи ответы существенно влияют на архитектуру, моделирование данных, декомпозицию задач, дизайн тестов, поведение UX, операционную готовность или валидацию соответствия.
+    - Обеспечьте баланс охвата категорий: старайтесь охватить наиболее влияющие неразрешённые категории первыми; избегайте задания двух мало влияющих вопросов, когда одна высоко влияющая область (например, позиция по безопасности) остаётся неразрешённой.
+    - Исключайте вопросы, на которые уже дан ответ, тривиальные стилистические предпочтения или детали выполнения на уровне плана (если только они не блокируют корректность).
+    - Предпочитайте уточнения, снижающие риск последующих доработок или предотвращающие рассинхронизацию приёмочных тестов.
+    - Если осталось более 5 неразрешённых категорий, выберите топ-5 по эвристике (Влияние * Неопределённость).
 
-4. Sequential questioning loop (interactive):
-    - Present EXACTLY ONE question at a time.
-    - For multiple‑choice questions:
-       - **Analyze all options** and determine the **most suitable option** based on:
-          - Best practices for the project type
-          - Common patterns in similar implementations
-          - Risk reduction (security, performance, maintainability)
-          - Alignment with any explicit project goals or constraints visible in the spec
-       - Present your **recommended option prominently** at the top with clear reasoning (1-2 sentences explaining why this is the best choice).
-       - Format as: `**Recommended:** Option [X] - <reasoning>`
-       - Then render all options as a Markdown table:
+4. Последовательный цикл опроса (интерактивный):
+    - Задавайте РОВНО ОДИН вопрос за раз.
+    - Для вопросов с множественным выбором:
+       - **Проанализируйте все варианты** и определите **наиболее подходящий вариант** на основе:
+          - Лучших практик для типа проекта
+          - Типичных паттернов в аналогичных реализациях
+          - Снижения рисков (безопасность, производительность, сопровождаемость)
+          - Соответствия явным целям проекта или ограничениям, видимым в спецификации
+       - Представьте ваш **рекомендуемый вариант** на видном месте сверху с чётким обоснованием (1-2 предложения, объясняющие, почему это лучший выбор).
+       - Формат: `**Рекомендация:** Вариант [X] — <обоснование>`
+       - Затем отобразите все варианты в таблице Markdown:
 
-       | Option | Description |
+       | Вариант | Описание |
        |--------|-------------|
-       | A | <Option A description> |
-       | B | <Option B description> |
-       | C | <Option C description> (add D/E as needed up to 5) |
-       | Short | Provide a different short answer (<=5 words) (Include only if free-form alternative is appropriate) |
+       | A | <Описание варианта A> |
+       | B | <Описание варианта B> |
+       | C | <Описание варианта C> (добавьте D/E при необходимости, до 5) |
+       | Короткий | Укажите другой краткий ответ (<=5 слов) (Добавляйте, только если уместна свободная форма) |
 
-       - After the table, add: `You can reply with the option letter (e.g., "A"), accept the recommendation by saying "yes" or "recommended", or provide your own short answer.`
-    - For short‑answer style (no meaningful discrete options):
-       - Provide your **suggested answer** based on best practices and context.
-       - Format as: `**Suggested:** <your proposed answer> - <brief reasoning>`
-       - Then output: `Format: Short answer (<=5 words). You can accept the suggestion by saying "yes" or "suggested", or provide your own answer.`
-    - After the user answers:
-       - If the user replies with "yes", "recommended", or "suggested", use your previously stated recommendation/suggestion as the answer.
-       - Otherwise, validate the answer maps to one option or fits the <=5 word constraint.
-       - If ambiguous, ask for a quick disambiguation (count still belongs to same question; do not advance).
-       - Once satisfactory, record it in working memory (do not yet write to disk) and move to the next queued question.
-    - Stop asking further questions when:
-       - All critical ambiguities resolved early (remaining queued items become unnecessary), OR
-       - User signals completion ("done", "good", "no more"), OR
-       - You reach 5 asked questions.
-    - Never reveal future queued questions in advance.
-    - If no valid questions exist at start, immediately report no critical ambiguities.
+       - После таблицы добавьте: `Вы можете ответить буквой варианта (например, "A"), принять рекомендацию, ответив "да" или "рекомендация", или указать свой краткий ответ.`
+    - Для вопросов со свободным ответом (нет осмысленных дискретных вариантов):
+       - Предоставьте ваш **предлагаемый ответ** на основе лучших практик и контекста.
+       - Формат: `**Предложение:** <ваш предлагаемый ответ> — <краткое обоснование>`
+       - Затем выведите: `Формат: Краткий ответ (<=5 слов). Вы можете принять предложение, ответив "да" или "предложение", или указать свой ответ.`
+    - После ответа пользователя:
+       - Если пользователь отвечает "да", "рекомендация" или "предложение", используйте ранее указанную рекомендацию/предложение как ответ.
+       - Иначе проверьте, что ответ соответствует одному из вариантов или укладывается в ограничение <=5 слов.
+       - Если ответ неоднозначен, запросите быстрое уточнение (это всё ещё тот же вопрос; не переходите к следующему).
+       - Как только ответ удовлетворителен, сохраните его в рабочей памяти (пока не записывайте на диск) и перейдите к следующему вопросу в очереди.
+    - Прекратите задавать дальнейшие вопросы, когда:
+       - Все критические неоднозначности разрешены раньше (оставшиеся вопросы в очереди становятся ненужными), ИЛИ
+       - Пользователь сигнализирует о завершении ("готово", "хорошо", "больше не надо"), ИЛИ
+       - Вы достигли лимита в 5 заданных вопросов.
+    - Никогда не раскрывайте будущие вопросы из очереди заранее.
+    - Если на старте нет валидных вопросов, немедленно сообщите об отсутствии критических неоднозначностей.
 
-5. Integration after EACH accepted answer (incremental update approach):
-    - Maintain in-memory representation of the spec (loaded once at start) plus the raw file contents.
-    - For the first integrated answer in this session:
-       - Ensure a `## Clarifications` section exists (create it just after the highest-level contextual/overview section per the spec template if missing).
-       - Under it, create (if not present) a `### Session YYYY-MM-DD` subheading for today.
-    - Append a bullet line immediately after acceptance: `- Q: <question> → A: <final answer>`.
-    - Then immediately apply the clarification to the most appropriate section(s):
-       - Functional ambiguity → Update or add a bullet in Functional Requirements.
-       - User interaction / actor distinction → Update User Stories or Actors subsection (if present) with clarified role, constraint, or scenario.
-       - Data shape / entities → Update Data Model (add fields, types, relationships) preserving ordering; note added constraints succinctly.
-       - Non-functional constraint → Add/modify measurable criteria in Success Criteria > Measurable Outcomes (convert vague adjective to metric or explicit target).
-       - Edge case / negative flow → Add a new bullet under Edge Cases / Error Handling (or create such subsection if template provides placeholder for it).
-       - Terminology conflict → Normalize term across spec; retain original only if necessary by adding `(formerly referred to as "X")` once.
-    - If the clarification invalidates an earlier ambiguous statement, replace that statement instead of duplicating; leave no obsolete contradictory text.
-    - Save the spec file AFTER each integration to minimize risk of context loss (atomic overwrite).
-    - Preserve formatting: do not reorder unrelated sections; keep heading hierarchy intact.
-    - Keep each inserted clarification minimal and testable (avoid narrative drift).
+5. Интеграция после КАЖДОГО принятого ответа (инкрементальный подход обновления):
+    - Поддерживайте представление спецификации в памяти (загруженное один раз при старте) плюс содержимое сырого файла.
+    - Для первого интегрированного ответа в данной сессии:
+       - Убедитесь, что существует секция `## Clarifications` (создайте её сразу после самого высокого уровня контекстной/обзорной секции согласно шаблону спецификации, если отсутствует).
+       - Под ней создайте (если отсутствует) подзаголовок `### Session YYYY-MM-DD` для сегодняшней даты.
+    - Добавьте строку-маркер сразу после принятия: `- Q: <вопрос> → A: <итоговый ответ>`.
+    - Затем немедленно примените уточнение к наиболее подходящей секции (секциям):
+       - Функциональная неоднозначность → Обновите или добавьте пункт в Functional Requirements.
+       - Взаимодействие пользователя / различение актёров → Обновите User Stories или подраздел Actors (если есть) с уточнённой ролью, ограничением или сценарием.
+       - Форма данных / сущности → Обновите Data Model (добавьте поля, типы, связи), сохраняя порядок; лаконично укажите добавленные ограничения.
+       - Нефункциональное ограничение → Добавьте/измените измеримые критерии в Success Criteria > Measurable Outcomes (преобразуйте расплывчатое прилагательное в метрику или явный целевой показатель).
+       - Граничный случай / негативный сценарий → Добавьте новый пункт под Edge Cases / Error Handling (или создайте такой подраздел, если шаблон предусматривает для него место).
+       - Конфликт терминологии → Нормализуйте термин по всей спецификации; сохраняйте оригинал, только если необходимо, добавив `(ранее упоминался как "X")` однократно.
+    - Если уточнение делает ранее неоднозначное утверждение некорректным, замените это утверждение вместо дублирования; не оставляйте устаревший противоречивый текст.
+    - Сохраняйте файл спецификации ПОСЛЕ каждой интеграции, чтобы минимизировать риск потери контекста (атомарная перезапись).
+    - Сохраняйте форматирование: не переупорядочивайте несвязанные секции; сохраняйте иерархию заголовков без изменений.
+    - Оставляйте каждое вставленное уточнение минимальным и тестируемым (избегайте повествовательного отхода от темы).
 
-6. Validation (performed after EACH write plus final pass):
-   - Clarifications session contains exactly one bullet per accepted answer (no duplicates).
-   - Total asked (accepted) questions ≤ 5.
-   - Updated sections contain no lingering vague placeholders the new answer was meant to resolve.
-   - No contradictory earlier statement remains (scan for now-invalid alternative choices removed).
-   - Markdown structure valid; only allowed new headings: `## Clarifications`, `### Session YYYY-MM-DD`.
-   - Terminology consistency: same canonical term used across all updated sections.
+6. Валидация (выполняется после КАЖДОЙ записи плюс финальная проверка):
+   - Секция уточнений содержит ровно один маркер на каждый принятый ответ (без дубликатов).
+   - Общее количество заданных (принятых) вопросов <= 5.
+   - Обновлённые секции не содержат оставшихся расплывчатых заглушек, которые должен был разрешить новый ответ.
+   - Не осталось противоречивых более ранних утверждений (проверьте, что отклонённые альтернативные варианты удалены).
+   - Структура Markdown валидна; разрешены только новые заголовки: `## Clarifications`, `### Session YYYY-MM-DD`.
+   - Согласованность терминологии: один и тот же канонический термин используется во всех обновлённых секциях.
 
-7. Write the updated spec back to `FEATURE_SPEC`.
+7. Запишите обновлённую спецификацию обратно в `FEATURE_SPEC`.
 
-8. Report completion (after questioning loop ends or early termination):
-   - Number of questions asked & answered.
-   - Path to updated spec.
-   - Sections touched (list names).
-   - Coverage summary table listing each taxonomy category with Status: Resolved (was Partial/Missing and addressed), Deferred (exceeds question quota or better suited for planning), Clear (already sufficient), Outstanding (still Partial/Missing but low impact).
-   - If any Outstanding or Deferred remain, recommend whether to proceed to `/speckit-plan` or run `/speckit-clarify` again later post-plan.
-   - Suggested next command.
+8. Сообщите о завершении (после окончания цикла опроса или досрочного завершения):
+   - Количество заданных и отвеченных вопросов.
+   - Путь к обновлённой спецификации.
+   - Затронутые секции (список имён).
+   - Сводная таблица покрытия с перечислением каждой категории таксономии со статусом: Устранено (было Частично/Отсутствует и обработано), Отложено (превышает лимит вопросов или лучше подходит для планирования), Ясно (уже достаточно), Оставшееся (остаётся Частично/Отсутствует, но низкое влияние).
+   - Если остались Оставшиеся или Отложенные, порекомендуйте, следует ли перейти к `/speckit-plan` или выполнить `/speckit-clarify` повторно позже, после планирования.
+   - Рекомендуемая следующая команда.
 
-Behavior rules:
+Правила поведения:
 
-- If no meaningful ambiguities found (or all potential questions would be low-impact), respond: "No critical ambiguities detected worth formal clarification." and suggest proceeding.
-- If spec file missing, instruct user to run `/speckit-specify` first (do not create a new spec here).
-- Never exceed 5 total asked questions (clarification retries for a single question do not count as new questions).
-- Avoid speculative tech stack questions unless the absence blocks functional clarity.
-- Respect user early termination signals ("stop", "done", "proceed").
-- If no questions asked due to full coverage, output a compact coverage summary (all categories Clear) then suggest advancing.
-- If quota reached with unresolved high-impact categories remaining, explicitly flag them under Deferred with rationale.
+- Если значимых неоднозначностей не найдено (или все потенциальные вопросы будут мало влияющими), ответьте: "Критических неоднозначностей, требующих формального уточнения, не обнаружено." и предложите продолжить.
+- Если файл спецификации отсутствует, поручите пользователю сначала выполнить `/speckit-specify` (не создавайте новую спецификацию здесь).
+- Никогда не превышайте лимит в 5 заданных вопросов (повторные уточнения одного вопроса не считаются новыми вопросами).
+- Избегайте спекулятивных вопросов о технологическом стеке, если только их отсутствие не блокирует функциональную ясность.
+- Уважайте сигналы досрочного завершения от пользователя ("стоп", "готово", "продолжить").
+- Если вопросы не заданы из-за полного покрытия, выведите компактную сводку покрытия (все категории — Ясно) и предложите перейти далее.
+- Если лимит достигнут, а остались неразрешённые высоко влияющие категории, явно отметьте их как Отложенные с обоснованием.
 
-Context for prioritization: $ARGUMENTS
+Контекст для приоритизации: $ARGUMENTS
 
-## Post-Execution Checks
+## Проверки после выполнения
 
-**Check for extension hooks (after clarification)**:
-Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_clarify` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (после уточнения)**:
+Проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитайте его и найдите записи под ключом `hooks.after_clarify`
+- Если YAML не может быть разобран или недействителен, пропустите проверку хуков молча и продолжите как обычно
+- Отфильтруйте хуки, у которых `enabled` явно равно `false`. Хуки без поля `enabled` считаются включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно null/пустое, считайте хук исполняемым
+  - Если хук определяет непустое `condition`, пропустите хук и оставьте вычисление условия реализации HookExecutor
+- При формировании слеш-команд из имён команд хуков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука выведите следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный хук**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический хук**: {extension}
+    Выполняется: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустите молча

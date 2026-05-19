@@ -1,157 +1,157 @@
 ---
 name: "speckit-constitution"
-description: "Create or update the project constitution from interactive or provided principle inputs, ensuring all dependent templates stay in sync."
-argument-hint: "Principles or values for the project constitution"
+description: "Создать или обновить конституцию проекта на основе интерактивных или предоставленных принципов, обеспечивая синхронизацию всех зависимых шаблонов."
+argument-hint: "Принципы или ценности для конституции проекта"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/constitution.md"
-user-invocable: true
-disable-model-invocation: false
+  user-invocable: true
+  disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Проверки перед выполнением
 
-**Check for extension hooks (before constitution update)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_constitution` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (перед обновлением конституции)**:
+- Проверить, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.before_constitution`
+- Если YAML не может быть разобран или недействителен, пропустить проверку хуков без уведомлений и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно null/пустое, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный предхук**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический предхук**: {extension}
+    Выполнение: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Дождаться результата выполнения команды хука перед переходом к Плану.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить без уведомлений
 
-## Outline
+## План
 
-You are updating the project constitution at `.specify/memory/constitution.md`. This file is a TEMPLATE containing placeholder tokens in square brackets (e.g. `[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`). Your job is to (a) collect/derive concrete values, (b) fill the template precisely, and (c) propagate any amendments across dependent artifacts.
+Вы обновляете конституцию проекта в `.specify/memory/constitution.md`. Этот файл является ШАБЛОНОМ, содержащим плейсхолдеры в квадратных скобках (например, `[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`). Ваша задача — (a) собрать/вывести конкретные значения, (b) точно заполнить шаблон и (c) распространить все изменения по зависимым артефактам.
 
-**Note**: If `.specify/memory/constitution.md` does not exist yet, it should have been initialized from `.specify/templates/constitution-template.md` during project setup. If it's missing, copy the template first.
+**Примечание**: Если `.specify/memory/constitution.md` ещё не существует, он должен был быть инициализирован из `.specify/templates/constitution-template.md` при настройке проекта. Если файл отсутствует, сначала скопируйте шаблон.
 
-Follow this execution flow:
+Следуйте этому порядку выполнения:
 
-1. Load the existing constitution at `.specify/memory/constitution.md`.
-   - Identify every placeholder token of the form `[ALL_CAPS_IDENTIFIER]`.
-   **IMPORTANT**: The user might require less or more principles than the ones used in the template. If a number is specified, respect that - follow the general template. You will update the doc accordingly.
+1. Загрузите существующую конституцию из `.specify/memory/constitution.md`.
+   - Определите каждый плейсхолдер вида `[ALL_CAPS_IDENTIFIER]`.
+   **ВАЖНО**: Пользователю может потребоваться меньше или больше принципов, чем используется в шаблоне. Если указано число, соблюдайте его — следуйте общему шаблону. Вы обновите документ соответствующим образом.
 
-2. Collect/derive values for placeholders:
-   - If user input (conversation) supplies a value, use it.
-   - Otherwise infer from existing repo context (README, docs, prior constitution versions if embedded).
-   - For governance dates: `RATIFICATION_DATE` is the original adoption date (if unknown ask or mark TODO), `LAST_AMENDED_DATE` is today if changes are made, otherwise keep previous.
-   - `CONSTITUTION_VERSION` must increment according to semantic versioning rules:
-     - MAJOR: Backward incompatible governance/principle removals or redefinitions.
-     - MINOR: New principle/section added or materially expanded guidance.
-     - PATCH: Clarifications, wording, typo fixes, non-semantic refinements.
-   - If version bump type ambiguous, propose reasoning before finalizing.
+2. Соберите/выведите значения для плейсхолдеров:
+   - Если ввод пользователя (беседа) предоставляет значение, используйте его.
+   - Иначе выведите из существующего контекста репозитория (README, документация, предыдущие версии конституции, если встроены).
+   - Для дат управления: `RATIFICATION_DATE` — дата первоначального принятия (если неизвестна, спросите или отметьте TODO), `LAST_AMENDED_DATE` — сегодняшняя дата, если внесены изменения, иначе оставьте предыдущую.
+   - `CONSTITUTION_VERSION` должен увеличиваться согласно правилам семантического версионирования:
+     - MAJOR: Обратно несовместимые удаление/переопределение принципов управления.
+     - MINOR: Добавлен новый принцип/раздел или существенно расширено руководство.
+     - PATCH: Уточнения, формулировки, исправления опечаток, несущественные доработки.
+   - Если тип увеличения версии неоднозначен, предложите обоснование перед окончательным решением.
 
-3. Draft the updated constitution content:
-   - Replace every placeholder with concrete text (no bracketed tokens left except intentionally retained template slots that the project has chosen not to define yet—explicitly justify any left).
-   - Preserve heading hierarchy and comments can be removed once replaced unless they still add clarifying guidance.
-   - Ensure each Principle section: succinct name line, paragraph (or bullet list) capturing non‑negotiable rules, explicit rationale if not obvious.
-   - Ensure Governance section lists amendment procedure, versioning policy, and compliance review expectations.
+3. Подготовьте обновлённое содержимое конституции:
+   - Замените каждый плейсхолдер конкретным текстом (не оставляйте токены в скобках, кроме намеренно сохранённых слотов шаблона, которые проект решил не определять — явно обоснуйте каждый оставленный).
+   - Сохраните иерархию заголовков; комментарии можно удалить после замены, если они больше не добавляют разъяснительной ценности.
+   - Убедитесь, что каждый раздел Принципов содержит: краткое название, абзац (или маркированный список), фиксирующий обязательные правила, явное обоснование, если оно не очевидно.
+   - Убедитесь, что раздел Управление содержит процедуру внесения изменений, политику версионирования и ожидания по проверке соответствия.
 
-4. Consistency propagation checklist (convert prior checklist into active validations):
-   - Read `.specify/templates/plan-template.md` and ensure any "Constitution Check" or rules align with updated principles.
-   - Read `.specify/templates/spec-template.md` for scope/requirements alignment—update if constitution adds/removes mandatory sections or constraints.
-   - Read `.specify/templates/tasks-template.md` and ensure task categorization reflects new or removed principle-driven task types (e.g., observability, versioning, testing discipline).
-   - Read each command file in `.specify/templates/commands/*.md` (including this one) to verify no outdated references (agent-specific names like CLAUDE only) remain when generic guidance is required.
-   - Read any runtime guidance docs (e.g., `README.md`, `docs/quickstart.md`, or agent-specific guidance files if present). Update references to principles changed.
+4. Контрольный список распространения согласованности (преобразуйте предыдущий контрольный список в активные проверки):
+   - Прочитайте `.specify/templates/plan-template.md` и убедитесь, что любая «Проверка конституции» или правила согласуются с обновлёнными принципами.
+   - Прочитайте `.specify/templates/spec-template.md` на предмет согласованности области/требований — обновите, если конституция добавляет/удаляет обязательные разделы или ограничения.
+   - Прочитайте `.specify/templates/tasks-template.md` и убедитесь, что категоризация задач отражает новые или удалённые типы задач, обусловленные принципами (например, наблюдаемость, версионирование, дисциплина тестирования).
+   - Прочитайте каждый командный файл в `.specify/templates/commands/*.md` (включая этот), чтобы убедиться, что не осталось устаревших ссылок (специфичных для агента имён, таких как CLAUDE), когда требуется общее руководство.
+   - Прочитайте любые документы runtime-руководств (например, `README.md`, `docs/quickstart.md`, или файлы руководств для конкретных агентов, если они есть). Обновите ссылки на изменённые принципы.
 
-5. Produce a Sync Impact Report (prepend as an HTML comment at top of the constitution file after update):
-   - Version change: old → new
-   - List of modified principles (old title → new title if renamed)
-   - Added sections
-   - Removed sections
-   - Templates requiring updates (✅ updated / ⚠ pending) with file paths
-   - Follow-up TODOs if any placeholders intentionally deferred.
+5. Создайте Отчёт о влиянии синхронизации (добавьте в начало как HTML-комментарий вверху файла конституции после обновления):
+   - Изменение версии: старая → новая
+   - Список изменённых принципов (старое название → новое название, если переименован)
+   - Добавленные разделы
+   - Удалённые разделы
+   - Шаблоны, требующие обновления (✅ обновлён / ⚠ ожидает) с путями к файлам
+   - Последующие TODO, если какие-либо плейсхолдеры намеренно отложены.
 
-6. Validation before final output:
-   - No remaining unexplained bracket tokens.
-   - Version line matches report.
-   - Dates ISO format YYYY-MM-DD.
-   - Principles are declarative, testable, and free of vague language ("should" → replace with MUST/SHOULD rationale where appropriate).
+6. Валидация перед финальным выводом:
+   - Не осталось необъяснённых токенов в скобках.
+   - Строка версии совпадает с отчётом.
+   - Даты в формате ISO YYYY-MM-DD.
+   - Принципы декларативны, проверяемы и не содержат расплывчатых формулировок («следует» → заменить на обоснование MUST/SHOULD, где уместно).
 
-7. Write the completed constitution back to `.specify/memory/constitution.md` (overwrite).
+7. Запишите завершённую конституцию обратно в `.specify/memory/constitution.md` (с перезаписью).
 
-8. Output a final summary to the user with:
-   - New version and bump rationale.
-   - Any files flagged for manual follow-up.
-   - Suggested commit message (e.g., `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
+8. Выведите итоговую сводку для пользователя:
+   - Новая версия и обоснование увеличения.
+   - Файлы, отмеченные для ручного последующего контроля.
+   - Предлагаемое сообщение коммита (например, `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
 
-Formatting & Style Requirements:
+Требования к форматированию и стилю:
 
-- Use Markdown headings exactly as in the template (do not demote/promote levels).
-- Wrap long rationale lines to keep readability (<100 chars ideally) but do not hard enforce with awkward breaks.
-- Keep a single blank line between sections.
-- Avoid trailing whitespace.
+- Используйте заголовки Markdown в точности как в шаблоне (не понижайте/не повышайте уровни).
+- Переносите длинные строки обоснования для удобочитаемости (<100 символов в идеале), но не применяйте принудительно с неудачными разрывами.
+- Оставляйте одну пустую строку между разделами.
+- Избегайте пробелов в конце строк.
 
-If the user supplies partial updates (e.g., only one principle revision), still perform validation and version decision steps.
+Если пользователь предоставляет частичные обновления (например, только пересмотр одного принципа), всё равно выполните шаги валидации и определения версии.
 
-If critical info missing (e.g., ratification date truly unknown), insert `TODO(<FIELD_NAME>): explanation` and include in the Sync Impact Report under deferred items.
+Если критичная информация отсутствует (например, дата ратификации действительно неизвестна), вставьте `TODO(<FIELD_NAME>): объяснение` и включите в Отчёт о влиянии синхронизации в отложенных элементах.
 
-Do not create a new template; always operate on the existing `.specify/memory/constitution.md` file.
+Не создавайте новый шаблон; всегда работайте с существующим файлом `.specify/memory/constitution.md`.
 
-## Post-Execution Checks
+## Проверки после выполнения
 
-**Check for extension hooks (after constitution update)**:
-Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_constitution` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (после обновления конституции)**:
+Проверить, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.after_constitution`
+- Если YAML не может быть разобран или недействителен, пропустить проверку хуков без уведомлений и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно null/пустое, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный хук**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический хук**: {extension}
+    Выполнение: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить без уведомлений

@@ -1,7 +1,7 @@
 ---
 name: "speckit-implement"
-description: "Execute the implementation plan by processing and executing all tasks defined in tasks.md"
-argument-hint: "Optional implementation guidance or task filter"
+description: "Выполнить план реализации путём обработки и выполнения всех задач, определённых в tasks.md"
+argument-hint: "Необязательные указания по реализации или фильтр задач"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
@@ -11,27 +11,27 @@ disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Предварительные проверки
 
-**Check for extension hooks (before implementation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_implement` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка расширений-перехватчиков (перед реализацией)**:
+- Проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитайте его и найдите записи под ключом `hooks.before_implement`
+- Если YAML не удаётся прочитать или он некорректен, пропустите проверку перехватчиков без уведомлений и продолжайте как обычно
+- Отфильтруйте перехватчики, у которых `enabled` явно равно `false`. Перехватчики без поля `enabled` считаются включёнными по умолчанию.
+- Для каждого оставшегося перехватчика **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+  - Если у перехватчика нет поля `condition`, или оно равно null/пусто, считайте перехватчик исполняемым
+  - Если перехватчик определяет непустое `condition`, пропустите его и оставьте вычисление условия реализации HookExecutor
+- При формировании slash-команд из имён команд перехватчиков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого перехватчика выведите следующее в зависимости от флага `optional`:
+  - **Необязательный перехватчик** (`optional: true`):
     ```
     ## Extension Hooks
 
@@ -42,29 +42,29 @@ You **MUST** consider the user input before proceeding (if not empty).
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный перехватчик** (`optional: false`):
     ```
     ## Extension Hooks
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}`
     
-    Wait for the result of the hook command before proceeding to the Outline.
+    Дождитесь результата выполнения команды перехватчика перед переходом к плану.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если перехватчики не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомлений
 
-## Outline
+## План
 
-1. Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. Выполните `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` из корня репозитория и разберите FEATURE_DIR и список AVAILABLE_DOCS. Все пути должны быть абсолютными. Для одинарных кавычек в аргументах, таких как "I'm Groot", используйте синтаксис экранирования: напр. 'I'\''m Groot' (или используйте двойные кавычки, если возможно: "I'm Groot").
 
-2. **Check checklists status** (if FEATURE_DIR/checklists/ exists):
-   - Scan all checklist files in the checklists/ directory
-   - For each checklist, count:
-     - Total items: All lines matching `- [ ]` or `- [X]` or `- [x]`
-     - Completed items: Lines matching `- [X]` or `- [x]`
-     - Incomplete items: Lines matching `- [ ]`
-   - Create a status table:
+2. **Проверка статуса чеклистов** (если существует FEATURE_DIR/checklists/):
+   - Просканируйте все файлы чеклистов в директории checklists/
+   - Для каждого чеклиста подсчитайте:
+     - Всего элементов: Все строки, соответствующие `- [ ]` или `- [X]` или `- [x]`
+     - Выполненных элементов: Строки, соответствующие `- [X]` или `- [x]`
+     - Невыполненных элементов: Строки, соответствующие `- [ ]`
+   - Создайте таблицу статусов:
 
      ```text
      | Checklist | Total | Completed | Incomplete | Status |
@@ -74,52 +74,52 @@ You **MUST** consider the user input before proceeding (if not empty).
      | security.md | 6   | 6         | 0          | ✓ PASS |
      ```
 
-   - Calculate overall status:
-     - **PASS**: All checklists have 0 incomplete items
-     - **FAIL**: One or more checklists have incomplete items
+   - Определите общий статус:
+     - **PASS**: Все чеклисты имеют 0 невыполненных элементов
+     - **FAIL**: Один или более чеклистов имеют невыполненные элементы
 
-   - **If any checklist is incomplete**:
-     - Display the table with incomplete item counts
-     - **STOP** and ask: "Some checklists are incomplete. Do you want to proceed with implementation anyway? (yes/no)"
-     - Wait for user response before continuing
-     - If user says "no" or "wait" or "stop", halt execution
-     - If user says "yes" or "proceed" or "continue", proceed to step 3
+   - **Если есть незавершённые чеклисты**:
+     - Отобразите таблицу с количеством невыполненных элементов
+     - **ОСТАНОВИТЕСЬ** и спросите: "Некоторые чеклисты не завершены. Вы хотите продолжить реализацию? (да/нет)"
+     - Дождитесь ответа пользователя перед продолжением
+     - Если пользователь отвечает "нет" или "подождите" или "стоп", остановите выполнение
+     - Если пользователь отвечает "да" или "продолжить" или "дальше", перейдите к шагу 3
 
-   - **If all checklists are complete**:
-     - Display the table showing all checklists passed
-     - Automatically proceed to step 3
+   - **Если все чеклисты завершены**:
+     - Отобразите таблицу, показывающую, что все чеклисты пройдены
+     - Автоматически перейдите к шагу 3
 
-3. Load and analyze the implementation context:
-   - **REQUIRED**: Read tasks.md for the complete task list and execution plan
-   - **REQUIRED**: Read plan.md for tech stack, architecture, and file structure
-   - **IF EXISTS**: Read data-model.md for entities and relationships
-   - **IF EXISTS**: Read contracts/ for API specifications and test requirements
-   - **IF EXISTS**: Read research.md for technical decisions and constraints
-   - **IF EXISTS**: Read .specify/memory/constitution.md for governance constraints
-   - **IF EXISTS**: Read quickstart.md for integration scenarios
+3. Загрузите и проанализируйте контекст реализации:
+   - **ОБЯЗАТЕЛЬНО**: Прочитайте tasks.md для полного списка задач и плана выполнения
+   - **ОБЯЗАТЕЛЬНО**: Прочитайте plan.md для технологического стека, архитектуры и структуры файлов
+   - **ЕСЛИ СУЩЕСТВУЕТ**: Прочитайте data-model.md для сущностей и связей
+   - **ЕСЛИ СУЩЕСТВУЕТ**: Прочитайте contracts/ для спецификаций API и требований к тестам
+   - **ЕСЛИ СУЩЕСТВУЕТ**: Прочитайте research.md для технических решений и ограничений
+   - **ЕСЛИ СУЩЕСТВУЕТ**: Прочитайте .specify/memory/constitution.md для ограничений управления
+   - **ЕСЛИ СУЩЕСТВУЕТ**: Прочитайте quickstart.md для сценариев интеграции
 
-4. **Project Setup Verification**:
-   - **REQUIRED**: Create/verify ignore files based on actual project setup:
+4. **Проверка настройки проекта**:
+   - **ОБЯЗАТЕЛЬНО**: Создайте/проверьте ignore-файлы на основе фактической конфигурации проекта:
 
-   **Detection & Creation Logic**:
-   - Check if the following command succeeds to determine if the repository is a git repo (create/verify .gitignore if so):
+   **Логика обнаружения и создания**:
+   - Проверьте, выполняется ли следующая команда, чтобы определить, является ли репозиторий git-репозиторием (создайте/проверьте .gitignore, если да):
 
      ```sh
      git rev-parse --git-dir 2>/dev/null
      ```
 
-   - Check if Dockerfile* exists or Docker in plan.md → create/verify .dockerignore
-   - Check if .eslintrc* exists → create/verify .eslintignore
-   - Check if eslint.config.* exists → ensure the config's `ignores` entries cover required patterns
-   - Check if .prettierrc* exists → create/verify .prettierignore
-   - Check if .npmrc or package.json exists → create/verify .npmignore (if publishing)
-   - Check if terraform files (*.tf) exist → create/verify .terraformignore
-   - Check if .helmignore needed (helm charts present) → create/verify .helmignore
+   - Проверьте, существует ли Dockerfile* или Docker в plan.md → создайте/проверьте .dockerignore
+   - Проверьте, существует ли .eslintrc* → создайте/проверьте .eslintignore
+   - Проверьте, существует ли eslint.config.* → убедитесь, что записи `ignores` в конфигурации покрывают необходимые шаблоны
+   - Проверьте, существует ли .prettierrc* → создайте/проверьте .prettierignore
+   - Проверьте, существует ли .npmrc или package.json → создайте/проверьте .npmignore (если публикуется)
+   - Проверьте, существуют ли terraform-файлы (*.tf) → создайте/проверьте .terraformignore
+   - Проверьте, нужен ли .helmignore (присутствуют helm-чарты) → создайте/проверьте .helmignore
 
-   **If ignore file already exists**: Verify it contains essential patterns, append missing critical patterns only
-   **If ignore file missing**: Create with full pattern set for detected technology
+   **Если ignore-файл уже существует**: Проверьте, что он содержит основные шаблоны, добавьте только недостающие критические шаблоны
+   **Если ignore-файл отсутствует**: Создайте с полным набором шаблонов для обнаруженной технологии
 
-   **Common Patterns by Technology** (from plan.md tech stack):
+   **Типичные шаблоны по технологиям** (из технологического стека plan.md):
    - **Node.js/JavaScript/TypeScript**: `node_modules/`, `dist/`, `build/`, `*.log`, `.env*`
    - **Python**: `__pycache__/`, `*.pyc`, `.venv/`, `venv/`, `dist/`, `*.egg-info/`
    - **Java**: `target/`, `*.class`, `*.jar`, `.gradle/`, `build/`
@@ -133,62 +133,62 @@ You **MUST** consider the user input before proceeding (if not empty).
    - **C**: `build/`, `bin/`, `obj/`, `out/`, `*.o`, `*.a`, `*.so`, `*.exe`, `*.dll`, `autom4te.cache/`, `config.status`, `config.log`, `.idea/`, `*.log`, `.env*`
    - **Swift**: `.build/`, `DerivedData/`, `*.swiftpm/`, `Packages/`
    - **R**: `.Rproj.user/`, `.Rhistory`, `.RData`, `.Ruserdata`, `*.Rproj`, `packrat/`, `renv/`
-   - **Universal**: `.DS_Store`, `Thumbs.db`, `*.tmp`, `*.swp`, `.vscode/`, `.idea/`
+   - **Универсальные**: `.DS_Store`, `Thumbs.db`, `*.tmp`, `*.swp`, `.vscode/`, `.idea/`
 
-   **Tool-Specific Patterns**:
+   **Специфичные шаблоны инструментов**:
    - **Docker**: `node_modules/`, `.git/`, `Dockerfile*`, `.dockerignore`, `*.log*`, `.env*`, `coverage/`
    - **ESLint**: `node_modules/`, `dist/`, `build/`, `coverage/`, `*.min.js`
    - **Prettier**: `node_modules/`, `dist/`, `build/`, `coverage/`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`
    - **Terraform**: `.terraform/`, `*.tfstate*`, `*.tfvars`, `.terraform.lock.hcl`
    - **Kubernetes/k8s**: `*.secret.yaml`, `secrets/`, `.kube/`, `kubeconfig*`, `*.key`, `*.crt`
 
-5. Parse tasks.md structure and extract:
-   - **Task phases**: Setup, Tests, Core, Integration, Polish
-   - **Task dependencies**: Sequential vs parallel execution rules
-   - **Task details**: ID, description, file paths, parallel markers [P]
-   - **Execution flow**: Order and dependency requirements
+5. Разберите структуру tasks.md и извлеките:
+   - **Фазы задач**: Setup, Tests, Core, Integration, Polish
+   - **Зависимости задач**: Правила последовательного и параллельного выполнения
+   - **Детали задач**: ID, описание, пути к файлам, маркеры параллельности [P]
+   - **Порядок выполнения**: Очерёдность и требования зависимостей
 
-6. Execute implementation following the task plan:
-   - **Phase-by-phase execution**: Complete each phase before moving to the next
-   - **Respect dependencies**: Run sequential tasks in order, parallel tasks [P] can run together  
-   - **Follow TDD approach**: Execute test tasks before their corresponding implementation tasks
-   - **File-based coordination**: Tasks affecting the same files must run sequentially
-   - **Validation checkpoints**: Verify each phase completion before proceeding
+6. Выполняйте реализацию в соответствии с планом задач:
+   - **Пофазное выполнение**: Завершайте каждую фазу перед переходом к следующей
+   - **Учитывайте зависимости**: Последовательные задачи выполняйте по порядку, параллельные задачи [P] могут выполняться одновременно
+   - **Следуйте подходу TDD**: Выполняйте тестовые задачи перед соответствующими задачами реализации
+   - **Координация по файлам**: Задачи, затрагивающие одни и те же файлы, должны выполняться последовательно
+   - **Контрольные точки проверки**: Подтверждайте завершение каждой фазы перед продолжением
 
-7. Implementation execution rules:
-   - **Setup first**: Initialize project structure, dependencies, configuration
-   - **Tests before code**: If you need to write tests for contracts, entities, and integration scenarios
-   - **Core development**: Implement models, services, CLI commands, endpoints
-   - **Integration work**: Database connections, middleware, logging, external services
-   - **Polish and validation**: Unit tests, performance optimization, documentation
+7. Правила выполнения реализации:
+   - **Сначала настройка**: Инициализируйте структуру проекта, зависимости, конфигурацию
+   - **Тесты перед кодом**: Если необходимо написать тесты для контрактов, сущностей и сценариев интеграции
+   - **Основная разработка**: Реализуйте модели, сервисы, CLI-команды, эндпоинты
+   - **Работа по интеграции**: Подключения к базе данных, middleware, логирование, внешние сервисы
+   - **Доработка и валидация**: Модульные тесты, оптимизация производительности, документация
 
-8. Progress tracking and error handling:
-   - Report progress after each completed task
-   - Halt execution if any non-parallel task fails
-   - For parallel tasks [P], continue with successful tasks, report failed ones
-   - Provide clear error messages with context for debugging
-   - Suggest next steps if implementation cannot proceed
-   - **IMPORTANT** For completed tasks, make sure to mark the task off as [X] in the tasks file.
+8. Отслеживание прогресса и обработка ошибок:
+   - Отчитывайтесь о прогрессе после каждой завершённой задачи
+   - Остановите выполнение, если любая непараллельная задача завершилась неудачей
+   - Для параллельных задач [P] продолжайте с успешными задачами, сообщайте о неудачных
+   - Предоставляйте понятные сообщения об ошибках с контекстом для отладки
+   - Предлагайте следующие шаги, если реализация не может быть продолжена
+   - **ВАЖНО**: Для завершённых задач обязательно отмечайте их как [X] в файле задач.
 
-9. Completion validation:
-   - Verify all required tasks are completed
-   - Check that implemented features match the original specification
-   - Validate that tests pass and coverage meets requirements
-   - Confirm the implementation follows the technical plan
-   - Report final status with summary of completed work
+9. Валидация завершения:
+   - Убедитесь, что все обязательные задачи завершены
+   - Проверьте, что реализованные функции соответствуют исходной спецификации
+   - Подтвердите, что тесты проходят и покрытие соответствует требованиям
+   - Убедитесь, что реализация следует техническому плану
+   - Представьте итоговый отчёт о статусе с описанием выполненной работы
 
-Note: This command assumes a complete task breakdown exists in tasks.md. If tasks are incomplete or missing, suggest running `/speckit-tasks` first to regenerate the task list.
+Примечание: Эта команда предполагает, что полное разбиение на задачи существует в tasks.md. Если задачи неполные или отсутствуют, предложите сначала запустить `/speckit-tasks` для перегенерации списка задач.
 
-10. **Check for extension hooks**: After completion validation, check if `.specify/extensions.yml` exists in the project root.
-    - If it exists, read it and look for entries under the `hooks.after_implement` key
-    - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-    - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-    - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-      - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-      - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-    - When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-    - For each executable hook, output the following based on its `optional` flag:
-      - **Optional hook** (`optional: true`):
+10. **Проверка расширений-перехватчиков**: После валидации завершения проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+    - Если существует, прочитайте его и найдите записи под ключом `hooks.after_implement`
+    - Если YAML не удаётся прочитать или он некорректен, пропустите проверку перехватчиков без уведомлений и продолжайте как обычно
+    - Отфильтруйте перехватчики, у которых `enabled` явно равно `false`. Перехватчики без поля `enabled` считаются включёнными по умолчанию.
+    - Для каждого оставшегося перехватчика **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+      - Если у перехватчика нет поля `condition`, или оно равно null/пусто, считайте перехватчик исполняемым
+      - Если перехватчик определяет непустое `condition`, пропустите его и оставьте вычисление условия реализации HookExecutor
+    - При формировании slash-команд из имён команд перехватчиков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+    - Для каждого исполняемого перехватчика выведите следующее в зависимости от флага `optional`:
+      - **Необязательный перехватчик** (`optional: true`):
         ```
         ## Extension Hooks
 
@@ -199,7 +199,7 @@ Note: This command assumes a complete task breakdown exists in tasks.md. If task
         Prompt: {prompt}
         To execute: `/{command}`
         ```
-      - **Mandatory hook** (`optional: false`):
+      - **Обязательный перехватчик** (`optional: false`):
         ```
         ## Extension Hooks
 
@@ -207,4 +207,4 @@ Note: This command assumes a complete task breakdown exists in tasks.md. If task
         Executing: `/{command}`
         EXECUTE_COMMAND: {command}
         ```
-    - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    - Если перехватчики не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомлений

@@ -1,0 +1,149 @@
+installed:
+- git
+settings:
+  auto_execute_hooks: true
+hooks:
+  before_constitution:
+  - extension: git
+    command: speckit.git.initialize
+    enabled: true
+    optional: false
+    prompt: Выполнить speckit.git.initialize?
+    description: Инициализировать Git-репозиторий перед настройкой конституции
+    condition: null
+  before_specify:
+  - extension: git
+    command: speckit.git.feature
+    enabled: true
+    optional: false
+    prompt: Выполнить speckit.git.feature?
+    description: Создать ветку функции перед спецификацией
+    condition: null
+  before_clarify:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить незавершённые изменения перед уточнением?
+    description: Автоматический коммит перед уточнением спецификации
+    condition: null
+  before_plan:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить незавершённые изменения перед планированием?
+    description: Автоматический коммит перед планированием реализации
+    condition: null
+  before_tasks:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить незавершённые изменения перед генерацией задач?
+    description: Автоматический коммит перед генерацией задач
+    condition: null
+  before_implement:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить незавершённые изменения перед реализацией?
+    description: Автоматический коммит перед реализацией
+    condition: null
+  before_checklist:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить незавершённые изменения перед созданием чек-листа?
+    description: Автоматический коммит перед генерацией чек-листа
+    condition: null
+  before_analyze:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить незавершённые изменения перед анализом?
+    description: Автоматический коммит перед анализом
+    condition: null
+  before_taskstoissues:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить незавершённые изменения перед синхронизацией задач?
+    description: Автоматический коммит перед конвертацией задач в issues
+    condition: null
+  after_constitution:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить изменения конституции?
+    description: Автоматический коммит после обновления конституции
+    condition: null
+  after_specify:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить изменения спецификации?
+    description: Автоматический коммит после спецификации
+    condition: null
+  after_clarify:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить изменения уточнения?
+    description: Автоматический коммит после уточнения спецификации
+    condition: null
+  after_plan:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить изменения плана?
+    description: Автоматический коммит после планирования реализации
+    condition: null
+  after_tasks:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить изменения задач?
+    description: Автоматический коммит после генерации задач
+    condition: null
+  after_implement:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить изменения реализации?
+    description: Автоматический коммит после реализации
+    condition: null
+  after_checklist:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить изменения чек-листа?
+    description: Автоматический коммит после генерации чек-листа
+    condition: null
+  after_analyze:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить результаты анализа?
+    description: Автоматический коммит после анализа
+    condition: null
+  after_taskstoissues:
+  - extension: git
+    command: speckit.git.commit
+    enabled: true
+    optional: true
+    prompt: Закоммитить после синхронизации issues?
+    description: Автоматический коммит после конвертации задач в issues
+    condition: null

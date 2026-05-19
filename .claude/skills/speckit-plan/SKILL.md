@@ -1,37 +1,37 @@
 ---
 name: "speckit-plan"
-description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
-argument-hint: "Optional guidance for the planning phase"
+description: "Выполнить рабочий процесс планирования реализации с использованием шаблона плана для генерации проектных артефактов."
+argument-hint: "Необязательные указания для этапа планирования"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/plan.md"
-user-invocable: true
-disable-model-invocation: false
+  user-invocable: true
+  disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Проверки перед выполнением
 
-**Check for extension hooks (before planning)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_plan` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка расширений-перехватчиков (перед планированием)**:
+- Проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитайте его и найдите записи под ключом `hooks.before_plan`
+- Если YAML не удаётся разобрать или он некорректен, пропустите проверку перехватчиков без уведомления и продолжайте как обычно
+- Отфильтруйте перехватчики, у которых `enabled` явно равно `false`. Перехватчики без поля `enabled` считаются включёнными по умолчанию.
+- Для каждого оставшегося перехватчика **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+  - Если у перехватчика нет поля `condition`, или оно равно null/пустому, считайте перехватчик исполняемым
+  - Если перехватчик определяет непустое `condition`, пропустите перехватчик и оставьте вычисление условия реализации HookExecutor
+- При формировании slash-команд из имён команд перехватчиков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого перехватчика выведите следующее в зависимости от флага `optional`:
+  - **Необязательный перехватчик** (`optional: true`):
     ```
     ## Extension Hooks
 
@@ -42,7 +42,7 @@ You **MUST** consider the user input before proceeding (if not empty).
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный перехватчик** (`optional: false`):
     ```
     ## Extension Hooks
 
@@ -50,37 +50,37 @@ You **MUST** consider the user input before proceeding (if not empty).
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Дождитесь результата выполнения команды перехватчика перед переходом к Плану.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если перехватчики не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомления
 
-## Outline
+## План
 
-1. **Setup**: Run `.specify/scripts/powershell/setup-plan.ps1 -Json` from repo root and parse JSON for FEATURE_SPEC, IMPL_PLAN, SPECS_DIR, BRANCH. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Настройка**: Запустите `.specify/scripts/powershell/setup-plan.ps1 -Json` из корня репозитория и разберите JSON для получения FEATURE_SPEC, IMPL_PLAN, SPECS_DIR, BRANCH. Для одинарных кавычек в аргументах, например "I'm Groot", используйте экранирование: например 'I'\''m Groot' (или двойные кавычки, если возможно: "I'm Groot").
 
-2. **Load context**: Read FEATURE_SPEC and `.specify/memory/constitution.md`. Load IMPL_PLAN template (already copied).
+2. **Загрузка контекста**: Прочитайте FEATURE_SPEC и `.specify/memory/constitution.md`. Загрузите шаблон IMPL_PLAN (уже скопирован).
 
-3. **Execute plan workflow**: Follow the structure in IMPL_PLAN template to:
-   - Fill Technical Context (mark unknowns as "NEEDS CLARIFICATION")
-   - Fill Constitution Check section from constitution
-   - Evaluate gates (ERROR if violations unjustified)
-   - Phase 0: Generate research.md (resolve all NEEDS CLARIFICATION)
-   - Phase 1: Generate data-model.md, contracts/, quickstart.md
-   - Phase 1: Update agent context by running the agent script
-   - Re-evaluate Constitution Check post-design
+3. **Выполнение рабочего процесса планирования**: Следуйте структуре в шаблоне IMPL_PLAN:
+   - Заполните Technical Context (неизвестные значения помечайте как "NEEDS CLARIFICATION")
+   - Заполните секцию Constitution Check из конституции
+   - Оцените контрольные точки (ERROR при неоправданных нарушениях)
+   - Фаза 0: Создайте research.md (разрешите все NEEDS CLARIFICATION)
+   - Фаза 1: Создайте data-model.md, contracts/, quickstart.md
+   - Фаза 1: Обновите контекст агента, запустив скрипт агента
+   - Повторно оцените Constitution Check после проектирования
 
-4. **Stop and report**: Command ends after Phase 2 planning. Report branch, IMPL_PLAN path, and generated artifacts.
+4. **Остановка и отчёт**: Команда завершается после планирования Фазы 2. Сообщите ветку, путь к IMPL_PLAN и созданные артефакты.
 
-5. **Check for extension hooks**: After reporting, check if `.specify/extensions.yml` exists in the project root.
-   - If it exists, read it and look for entries under the `hooks.after_plan` key
-   - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-   - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-   - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-     - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-     - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-   - When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-   - For each executable hook, output the following based on its `optional` flag:
-     - **Optional hook** (`optional: true`):
+5. **Проверка расширений-перехватчиков**: После отчёта проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+   - Если существует, прочитайте его и найдите записи под ключом `hooks.after_plan`
+   - Если YAML не удаётся разобрать или он некорректен, пропустите проверку перехватчиков без уведомления и продолжайте как обычно
+   - Отфильтруйте перехватчики, у которых `enabled` явно равно `false`. Перехватчики без поля `enabled` считаются включёнными по умолчанию.
+   - Для каждого оставшегося перехватчика **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+     - Если у перехватчика нет поля `condition`, или оно равно null/пустому, считайте перехватчик исполняемым
+     - Если перехватчик определяет непустое `condition`, пропустите перехватчик и оставьте вычисление условия реализации HookExecutor
+   - При формировании slash-команд из имён команд перехватчиков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+   - Для каждого исполняемого перехватчика выведите следующее в зависимости от флага `optional`:
+     - **Необязательный перехватчик** (`optional: true`):
        ```
        ## Extension Hooks
 
@@ -91,7 +91,7 @@ You **MUST** consider the user input before proceeding (if not empty).
        Prompt: {prompt}
        To execute: `/{command}`
        ```
-     - **Mandatory hook** (`optional: false`):
+     - **Обязательный перехватчик** (`optional: false`):
        ```
        ## Extension Hooks
 
@@ -99,54 +99,54 @@ You **MUST** consider the user input before proceeding (if not empty).
        Executing: `/{command}`
        EXECUTE_COMMAND: {command}
        ```
-   - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+   - Если перехватчики не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомления
 
-## Phases
+## Фазы
 
-### Phase 0: Outline & Research
+### Фаза 0: План и исследование
 
-1. **Extract unknowns from Technical Context** above:
-   - For each NEEDS CLARIFICATION → research task
-   - For each dependency → best practices task
-   - For each integration → patterns task
+1. **Извлеките неизвестные данные из Technical Context** выше:
+   - Для каждого NEEDS CLARIFICATION → задача на исследование
+   - Для каждой зависимости → задача на лучшие практики
+   - Для каждой интеграции → задача на паттерны
 
-2. **Generate and dispatch research agents**:
+2. **Создайте и запустите агентов исследования**:
 
    ```text
-   For each unknown in Technical Context:
-     Task: "Research {unknown} for {feature context}"
-   For each technology choice:
-     Task: "Find best practices for {tech} in {domain}"
+   Для каждого неизвестного в Technical Context:
+     Задача: "Исследовать {unknown} для {feature context}"
+   Для каждого технологического выбора:
+     Задача: "Найти лучшие практики для {tech} в {domain}"
    ```
 
-3. **Consolidate findings** in `research.md` using format:
-   - Decision: [what was chosen]
-   - Rationale: [why chosen]
-   - Alternatives considered: [what else evaluated]
+3. **Объедините результаты** в `research.md`, используя формат:
+   - Решение: [что было выбрано]
+   - Обоснование: [почему выбрано]
+   - Рассмотренные альтернативы: [что ещё оценивалось]
 
-**Output**: research.md with all NEEDS CLARIFICATION resolved
+**Результат**: research.md со всеми разрешёнными NEEDS CLARIFICATION
 
-### Phase 1: Design & Contracts
+### Фаза 1: Проектирование и контракты
 
-**Prerequisites:** `research.md` complete
+**Предусловия:** `research.md` завершён
 
-1. **Extract entities from feature spec** → `data-model.md`:
-   - Entity name, fields, relationships
-   - Validation rules from requirements
-   - State transitions if applicable
+1. **Извлеките сущности из спецификации функции** → `data-model.md`:
+   - Имя сущности, поля, связи
+   - Правила валидации из требований
+   - Переходы состояний, если применимо
 
-2. **Define interface contracts** (if project has external interfaces) → `/contracts/`:
-   - Identify what interfaces the project exposes to users or other systems
-   - Document the contract format appropriate for the project type
-   - Examples: public APIs for libraries, command schemas for CLI tools, endpoints for web services, grammars for parsers, UI contracts for applications
-   - Skip if project is purely internal (build scripts, one-off tools, etc.)
+2. **Определите контракты интерфейсов** (если проект имеет внешние интерфейсы) → `/contracts/`:
+   - Определите, какие интерфейсы проект предоставляет пользователям или другим системам
+   - Задокументируйте формат контрактов, соответствующий типу проекта
+   - Примеры: публичные API для библиотек, схемы команд для CLI-инструментов, эндпоинты для веб-сервисов, грамматики для парсеров, UI-контракты для приложений
+   - Пропустите, если проект является чисто внутренним (скрипты сборки, одноразовые инструменты и т.д.)
 
-3. **Agent context update**:
-   - Update the plan reference between the `<!-- SPECKIT START -->` and `<!-- SPECKIT END -->` markers in `CLAUDE.md` to point to the plan file created in step 1 (the IMPL_PLAN path)
+3. **Обновление контекста агента**:
+   - Обновите ссылку на план между маркерами `<!-- SPECKIT START -->` и `<!-- SPECKIT END -->` в `CLAUDE.md`, чтобы она указывала на файл плана, созданный на шаге 1 (путь IMPL_PLAN)
 
-**Output**: data-model.md, /contracts/*, quickstart.md, updated agent context file
+**Результат**: data-model.md, /contracts/*, quickstart.md, обновлённый файл контекста агента
 
-## Key rules
+## Ключевые правила
 
-- Use absolute paths for filesystem operations; use project-relative paths for references in documentation and agent context files
-- ERROR on gate failures or unresolved clarifications
+- Используйте абсолютные пути для файловых операций; используйте пути относительно проекта для ссылок в документации и файлах контекста агента
+- ERROR при неудачных контрольных точках или неразрешённых уточнениях

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "workflows": {
+    "speckit": {
+      "name": "Полный цикл SDD",
+      "version": "1.0.0",
+      "description": "Выполняет specify → plan → tasks → implement с контрольными точками ревью",
+      "source": "bundled",
+      "installed_at": "2026-05-19T04:48:34.623213+00:00",
+      "updated_at": "2026-05-19T04:48:34.623213+00:00"
+    }
+  }
+}

@@ -1,372 +1,372 @@
 ---
 name: "speckit-checklist"
-description: "Generate a custom checklist for the current feature based on user requirements."
-argument-hint: "Domain or focus area for the checklist"
+description: "Сгенерировать пользовательский чеклист для текущей функции на основе требований пользователя."
+argument-hint: "Домен или область фокусировки для чеклиста"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/checklist.md"
-user-invocable: true
-disable-model-invocation: false
+  user-invocable: true
+  disable-model-invocation: false
 ---
 
 
-## Checklist Purpose: "Unit Tests for English"
+## Назначение чеклиста: «Модульные тесты для английского языка»
 
-**CRITICAL CONCEPT**: Checklists are **UNIT TESTS FOR REQUIREMENTS WRITING** - they validate the quality, clarity, and completeness of requirements in a given domain.
+**КЛЮЧЕВАЯ КОНЦЕПЦИЯ**: Чеклисты — это **МОДУЛЬНЫЕ ТЕСТЫ ДЛЯ НАПИСАНИЯ ТРЕБОВАНИЙ** — они проверяют качество, ясность и полноту требований в заданной области.
 
-**NOT for verification/testing**:
+**НЕ для верификации/тестирования**:
 
-- ❌ NOT "Verify the button clicks correctly"
-- ❌ NOT "Test error handling works"
-- ❌ NOT "Confirm the API returns 200"
-- ❌ NOT checking if code/implementation matches the spec
+- ❌ НЕ «Проверить, что кнопка нажимается корректно»
+- ❌ НЕ «Протестировать, что обработка ошибок работает»
+- ❌ НЕ «Подтвердить, что API возвращает 200»
+- ❌ НЕ проверка соответствия кода/реализации спецификации
 
-**FOR requirements quality validation**:
+**ДЛЯ проверки качества требований**:
 
-- ✅ "Are visual hierarchy requirements defined for all card types?" (completeness)
-- ✅ "Is 'prominent display' quantified with specific sizing/positioning?" (clarity)
-- ✅ "Are hover state requirements consistent across all interactive elements?" (consistency)
-- ✅ "Are accessibility requirements defined for keyboard navigation?" (coverage)
-- ✅ "Does the spec define what happens when logo image fails to load?" (edge cases)
+- ✅ «Определены ли требования к визуальной иерархии для всех типов карточек?» (полнота)
+- ✅ «Количественно ли определено "выдающееся отображение" с конкретными размерами/позиционированием?» (ясность)
+- ✅ «Согласованы ли требования к состоянию hover для всех интерактивных элементов?» (согласованность)
+- ✅ «Определены ли требования доступности для навигации с клавиатуры?» (покрытие)
+- ✅ «Определяет ли спецификация, что происходит при ошибке загрузки изображения логотипа?» (пограничные случаи)
 
-**Metaphor**: If your spec is code written in English, the checklist is its unit test suite. You're testing whether the requirements are well-written, complete, unambiguous, and ready for implementation - NOT whether the implementation works.
+**Метафора**: Если ваша спецификация — это код, написанный на английском языке, то чеклист — это набор модульных тестов для него. Вы проверяете, насколько хорошо написаны требования — полны ли они, однозначны ли они и готовы ли они для реализации — а НЕ работает ли реализация.
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Проверки перед выполнением
 
-**Check for extension hooks (before checklist generation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_checklist` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (перед генерацией чеклиста)**:
+- Проверить, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.before_checklist`
+- Если YAML не может быть разобран или недействителен, пропустить проверку хуков без уведомлений и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно null/пустое, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный предхук**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический предхук**: {extension}
+    Выполнение: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Execution Steps.
+    Дождаться результата выполнения команды хука перед переходом к Шагам выполнения.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить без уведомлений
 
-## Execution Steps
+## Шаги выполнения
 
-1. **Setup**: Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json` from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS list.
-   - All file paths must be absolute.
-   - For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Настройка**: Выполните `.specify/scripts/powershell/check-prerequisites.ps1 -Json` из корня репозитория и разберите JSON для FEATURE_DIR и списка AVAILABLE_DOCS.
+   - Все пути к файлам должны быть абсолютными.
+   - Для одинарных кавычек в аргументах, таких как "I'm Groot", используйте синтаксис экранирования: например, 'I'\''m Groot' (или двойные кавычки, если возможно: "I'm Groot").
 
-2. **Clarify intent (dynamic)**: Derive up to THREE initial contextual clarifying questions (no pre-baked catalog). They MUST:
-   - Be generated from the user's phrasing + extracted signals from spec/plan/tasks
-   - Only ask about information that materially changes checklist content
-   - Be skipped individually if already unambiguous in `$ARGUMENTS`
-   - Prefer precision over breadth
+2. **Уточнение намерения (динамическое)**: Сформулируйте до ТРЁХ начальных контекстных уточняющих вопросов (без заранее подготовленного каталога). Они ДОЛЖНЫ:
+   - Генерироваться на основе формулировки пользователя + извлечённых сигналов из spec/plan/tasks
+   - Задаваться только о том, что существенно меняет содержание чеклиста
+   - Пропускаться по отдельности, если уже однозначно понятно из `$ARGUMENTS`
+   - Предпочитать точность широте
 
-   Generation algorithm:
-   1. Extract signals: feature domain keywords (e.g., auth, latency, UX, API), risk indicators ("critical", "must", "compliance"), stakeholder hints ("QA", "review", "security team"), and explicit deliverables ("a11y", "rollback", "contracts").
-   2. Cluster signals into candidate focus areas (max 4) ranked by relevance.
-   3. Identify probable audience & timing (author, reviewer, QA, release) if not explicit.
-   4. Detect missing dimensions: scope breadth, depth/rigor, risk emphasis, exclusion boundaries, measurable acceptance criteria.
-   5. Formulate questions chosen from these archetypes:
-      - Scope refinement (e.g., "Should this include integration touchpoints with X and Y or stay limited to local module correctness?")
-      - Risk prioritization (e.g., "Which of these potential risk areas should receive mandatory gating checks?")
-      - Depth calibration (e.g., "Is this a lightweight pre-commit sanity list or a formal release gate?")
-      - Audience framing (e.g., "Will this be used by the author only or peers during PR review?")
-      - Boundary exclusion (e.g., "Should we explicitly exclude performance tuning items this round?")
-      - Scenario class gap (e.g., "No recovery flows detected—are rollback / partial failure paths in scope?")
+   Алгоритм генерации:
+   1. Извлечь сигналы: ключевые слова предметной области функции (например, auth, latency, UX, API), индикаторы рисков («критично», «обязательно», «соответствие»), подсказки о стейкхолдерах («QA», «ревью», «команда безопасности») и явные результаты («a11y», «откат», «контракты»).
+   2. Сгруппировать сигналы в области-кандидаты для фокусировки (максимум 4), ранжированные по релевантности.
+   3. Определить вероятную аудиторию и тайминг (автор, ревьюер, QA, релиз), если не указано явно.
+   4. Обнаружить недостающие измерения: широта области, глубина/строгость, акцент на риски, границы исключений, измеримые критерии приёмки.
+   5. Сформулировать вопросы, выбранные из следующих архетипов:
+      - Уточнение области (например, «Должно ли это включать точки интеграции с X и Y или остаться ограниченным локальной корректностью модуля?»)
+      - Приоритизация рисков (например, «Какие из этих потенциальных областей рисков должны получать обязательные контрольные проверки?»)
+      - Калибровка глубины (например, «Это лёгкий предкоммитный чеклист-санитайзер или формальный релизный гейт?»)
+      - Фрейминг аудитории (например, «Будет ли это использоваться только автором или коллегами при ревью PR?»)
+      - Исключение границ (например, «Должны ли мы явно исключить элементы настройки производительности в этом раунде?»)
+      - Пробелы в классах сценариев (например, «Потоки восстановления не обнаружены — входят ли в область откат/пути частичных сбоев?»)
 
-   Question formatting rules:
-   - If presenting options, generate a compact table with columns: Option | Candidate | Why It Matters
-   - Limit to A–E options maximum; omit table if a free-form answer is clearer
-   - Never ask the user to restate what they already said
-   - Avoid speculative categories (no hallucination). If uncertain, ask explicitly: "Confirm whether X belongs in scope."
+   Правила форматирования вопросов:
+   - При представлении вариантов генерируйте компактную таблицу с колонками: Вариант | Кандидат | Почему это важно
+   - Максимум вариантов A–E; опустите таблицу, если свободный ответ яснее
+   - Никогда не просите пользователя повторять то, что он уже сказал
+   - Избегайте спекулятивных категорий (никаких галлюцинаций). Если не уверены, спросите прямо: «Подтвердите, входит ли X в область.»
 
-   Defaults when interaction impossible:
-   - Depth: Standard
-   - Audience: Reviewer (PR) if code-related; Author otherwise
-   - Focus: Top 2 relevance clusters
+   Значения по умолчанию при невозможности взаимодействия:
+   - Глубина: Стандартная
+   - Аудитория: Ревьюер (PR), если связано с кодом; Автор в противном случае
+   - Фокус: Топ-2 кластера по релевантности
 
-   Output the questions (label Q1/Q2/Q3). After answers: if ≥2 scenario classes (Alternate / Exception / Recovery / Non-Functional domain) remain unclear, you MAY ask up to TWO more targeted follow‑ups (Q4/Q5) with a one-line justification each (e.g., "Unresolved recovery path risk"). Do not exceed five total questions. Skip escalation if user explicitly declines more.
+   Выведите вопросы (с метками Q1/Q2/Q3). После ответов: если ≥2 классов сценариев (Альтернативные / Исключения / Восстановление / Нефункциональная область) остаются неясными, вы МОЖЕТЕ задать до ДВУХ дополнительных целевых вопросов (Q4/Q5) с однострочным обоснованием каждого (например, «Неразрешённый риск пути восстановления»). Не превышайте пяти вопросов всего. Пропустите эскалацию, если пользователь явно отклонил дополнительные вопросы.
 
-3. **Understand user request**: Combine `$ARGUMENTS` + clarifying answers:
-   - Derive checklist theme (e.g., security, review, deploy, ux)
-   - Consolidate explicit must-have items mentioned by user
-   - Map focus selections to category scaffolding
-   - Infer any missing context from spec/plan/tasks (do NOT hallucinate)
+3. **Понимание запроса пользователя**: Объедините `$ARGUMENTS` + уточняющие ответы:
+   - Выведите тему чеклиста (например, безопасность, ревью, развёртывание, UX)
+   - Консолидируйте явно указанные обязательные элементы, упомянутые пользователем
+   - Сопоставьте выбранные фокусы с каркасом категорий
+   - Выведите любой недостающий контекст из spec/plan/tasks (НЕ галлюцинируйте)
 
-4. **Load feature context**: Read from FEATURE_DIR:
-   - spec.md: Feature requirements and scope
-   - plan.md (if exists): Technical details, dependencies
-   - tasks.md (if exists): Implementation tasks
+4. **Загрузка контекста функции**: Прочитайте из FEATURE_DIR:
+   - spec.md: Требования и область функции
+   - plan.md (если существует): Технические детали, зависимости
+   - tasks.md (если существует): Задачи реализации
 
-   **Context Loading Strategy**:
-   - Load only necessary portions relevant to active focus areas (avoid full-file dumping)
-   - Prefer summarizing long sections into concise scenario/requirement bullets
-   - Use progressive disclosure: add follow-on retrieval only if gaps detected
-   - If source docs are large, generate interim summary items instead of embedding raw text
+   **Стратегия загрузки контекста**:
+   - Загружайте только необходимые порции, относящиеся к активным фокусам (избегайте дампа полных файлов)
+   - Предпочитайте резюмирование длинных разделов в краткие маркированные пункты сценариев/требований
+   - Используйте прогрессивное раскрытие: добавляйте последующую загрузку только при обнаружении пробелов
+   - Если исходные документы большие, генерируйте промежуточные сводные элементы вместо встраивания сырого текста
 
-5. **Generate checklist** - Create "Unit Tests for Requirements":
-   - Create `FEATURE_DIR/checklists/` directory if it doesn't exist
-   - Generate unique checklist filename:
-     - Use short, descriptive name based on domain (e.g., `ux.md`, `api.md`, `security.md`)
-     - Format: `[domain].md`
-   - File handling behavior:
-     - If file does NOT exist: Create new file and number items starting from CHK001
-     - If file exists: Append new items to existing file, continuing from the last CHK ID (e.g., if last item is CHK015, start new items at CHK016)
-   - Never delete or replace existing checklist content - always preserve and append
+5. **Генерация чеклиста** — Создание «Модульных тестов для требований»:
+   - Создайте каталог `FEATURE_DIR/checklists/`, если он не существует
+   - Сгенерируйте уникальное имя файла чеклиста:
+     - Используйте краткое описательное имя на основе домена (например, `ux.md`, `api.md`, `security.md`)
+     - Формат: `[domain].md`
+   - Поведение при работе с файлами:
+     - Если файл НЕ существует: Создать новый файл и нумеровать элементы, начиная с CHK001
+     - Если файл существует: Добавить новые элементы в существующий файл, продолжая с последнего ID CHK (например, если последний элемент CHK015, начать новые элементы с CHK016)
+   - Никогда не удаляйте и не заменяйте существующее содержимое чеклиста — всегда сохраняйте и добавляйте
 
-   **CORE PRINCIPLE - Test the Requirements, Not the Implementation**:
-   Every checklist item MUST evaluate the REQUIREMENTS THEMSELVES for:
-   - **Completeness**: Are all necessary requirements present?
-   - **Clarity**: Are requirements unambiguous and specific?
-   - **Consistency**: Do requirements align with each other?
-   - **Measurability**: Can requirements be objectively verified?
-   - **Coverage**: Are all scenarios/edge cases addressed?
+   **ОСНОВНОЙ ПРИНЦИП — Проверяйте требования, а не реализацию**:
+   Каждый элемент чеклиста ДОЛЖЕН оценивать САМИ ТРЕБОВАНИЯ на:
+   - **Полноту**: Все ли необходимые требования присутствуют?
+   - **Ясность**: Являются ли требования однозначными и конкретными?
+   - **Согласованность**: Согласуются ли требования друг с другом?
+   - **Измеримость**: Могут ли требования быть объективно проверены?
+   - **Покрытие**: Все ли сценарии/пограничные случаи учтены?
 
-   **Category Structure** - Group items by requirement quality dimensions:
-   - **Requirement Completeness** (Are all necessary requirements documented?)
-   - **Requirement Clarity** (Are requirements specific and unambiguous?)
-   - **Requirement Consistency** (Do requirements align without conflicts?)
-   - **Acceptance Criteria Quality** (Are success criteria measurable?)
-   - **Scenario Coverage** (Are all flows/cases addressed?)
-   - **Edge Case Coverage** (Are boundary conditions defined?)
-   - **Non-Functional Requirements** (Performance, Security, Accessibility, etc. - are they specified?)
-   - **Dependencies & Assumptions** (Are they documented and validated?)
-   - **Ambiguities & Conflicts** (What needs clarification?)
+   **Структура категорий** — Группировка элементов по измерениям качества требований:
+   - **Полнота требований** (Все ли необходимые требования задокументированы?)
+   - **Ясность требований** (Являются ли требования конкретными и однозначными?)
+   - **Согласованность требований** (Согласуются ли требования без конфликтов?)
+   - **Качество критериев приёмки** (Измеримы ли критерии успеха?)
+   - **Покрытие сценариев** (Все ли потоки/случаи учтены?)
+   - **Покрытие пограничных случаев** (Определены ли граничные условия?)
+   - **Нефункциональные требования** (Производительность, безопасность, доступность и т.д. — специфицированы ли они?)
+   - **Зависимости и допущения** (Задокументированы ли они и валидированы?)
+   - **Неоднозначности и конфликты** (Что требует уточнения?)
 
-   **HOW TO WRITE CHECKLIST ITEMS - "Unit Tests for English"**:
+   **КАК ПИСАТЬ ЭЛЕМЕНТЫ ЧЕКЛИСТА — «Модульные тесты для английского языка»**:
 
-   ❌ **WRONG** (Testing implementation):
-   - "Verify landing page displays 3 episode cards"
-   - "Test hover states work on desktop"
-   - "Confirm logo click navigates home"
+   ❌ **НЕПРАВИЛЬНО** (Тестирование реализации):
+   - «Проверить, что главная страница отображает 3 карточки эпизодов»
+   - «Протестировать, что состояния hover работают на десктопе»
+   - «Подтвердить, что клик по логотипу ведёт на главную»
 
-   ✅ **CORRECT** (Testing requirements quality):
-   - "Are the exact number and layout of featured episodes specified?" [Completeness]
-   - "Is 'prominent display' quantified with specific sizing/positioning?" [Clarity]
-   - "Are hover state requirements consistent across all interactive elements?" [Consistency]
-   - "Are keyboard navigation requirements defined for all interactive UI?" [Coverage]
-   - "Is the fallback behavior specified when logo image fails to load?" [Edge Cases]
-   - "Are loading states defined for asynchronous episode data?" [Completeness]
-   - "Does the spec define visual hierarchy for competing UI elements?" [Clarity]
+   ✅ **ПРАВИЛЬНО** (Тестирование качества требований):
+   - «Указано ли точное количество и расположение избранных эпизодов?» [Полнота]
+   - «Количественно ли определено "выдающееся отображение" с конкретными размерами/позиционированием?» [Ясность]
+   - «Согласованы ли требования к состоянию hover для всех интерактивных элементов?» [Согласованность]
+   - «Определены ли требования к навигации с клавиатуры для всего интерактивного UI?» [Покрытие]
+   - «Определено ли поведение при ошибке загрузки изображения логотипа?» [Пограничные случаи]
+   - «Определены ли состояния загрузки для асинхронных данных эпизодов?» [Полнота]
+   - «Определяет ли спецификация визуальную иерархию для конкурирующих элементов UI?» [Ясность]
 
-   **ITEM STRUCTURE**:
-   Each item should follow this pattern:
-   - Question format asking about requirement quality
-   - Focus on what's WRITTEN (or not written) in the spec/plan
-   - Include quality dimension in brackets [Completeness/Clarity/Consistency/etc.]
-   - Reference spec section `[Spec §X.Y]` when checking existing requirements
-   - Use `[Gap]` marker when checking for missing requirements
+   **СТРУКТУРА ЭЛЕМЕНТА**:
+   Каждый элемент должен следовать этому шаблону:
+   - Формат вопроса о качестве требования
+   - Фокус на том, что НАПИСАНО (или не написано) в spec/plan
+   - Включение измерения качества в скобках [Полнота/Ясность/Согласованность/и т.д.]
+   - Ссылка на раздел спецификации `[Spec §X.Y]` при проверке существующих требований
+   - Использование маркера `[Gap]` при проверке отсутствующих требований
 
-   **EXAMPLES BY QUALITY DIMENSION**:
+   **ПРИМЕРЫ ПО ИЗМЕРЕНИЮ КАЧЕСТВА**:
 
-   Completeness:
-   - "Are error handling requirements defined for all API failure modes? [Gap]"
-   - "Are accessibility requirements specified for all interactive elements? [Completeness]"
-   - "Are mobile breakpoint requirements defined for responsive layouts? [Gap]"
+   Полнота:
+   - «Определены ли требования к обработке ошибок для всех режимов отказа API? [Gap]»
+   - «Указаны ли требования доступности для всех интерактивных элементов? [Полнота]»
+   - «Определены ли требования к мобильным контрольным точкам для адаптивных макетов? [Gap]»
 
-   Clarity:
-   - "Is 'fast loading' quantified with specific timing thresholds? [Clarity, Spec §NFR-2]"
-   - "Are 'related episodes' selection criteria explicitly defined? [Clarity, Spec §FR-5]"
-   - "Is 'prominent' defined with measurable visual properties? [Ambiguity, Spec §FR-4]"
+   Ясность:
+   - «Количественно ли определена "быстрая загрузка" конкретными пороговыми значениями времени? [Ясность, Spec §NFR-2]»
+   - «Явно ли определены критерии отбора "связанных эпизодов"? [Ясность, Spec §FR-5]»
+   - «Определено ли "выдающееся" с измеримыми визуальными свойствами? [Неоднозначность, Spec §FR-4]»
 
-   Consistency:
-   - "Do navigation requirements align across all pages? [Consistency, Spec §FR-10]"
-   - "Are card component requirements consistent between landing and detail pages? [Consistency]"
+   Согласованность:
+   - «Согласованы ли требования к навигации на всех страницах? [Согласованность, Spec §FR-10]»
+   - «Согласованы ли требования к компоненту карточек между главной страницей и страницей деталей? [Согласованность]»
 
-   Coverage:
-   - "Are requirements defined for zero-state scenarios (no episodes)? [Coverage, Edge Case]"
-   - "Are concurrent user interaction scenarios addressed? [Coverage, Gap]"
-   - "Are requirements specified for partial data loading failures? [Coverage, Exception Flow]"
+   Покрытие:
+   - «Определены ли требования для сценариев нулевого состояния (нет эпизодов)? [Покрытие, Пограничный случай]»
+   - «Рассмотрены ли сценарии одновременного взаимодействия пользователей? [Покрытие, Gap]»
+   - «Специфицированы ли требования для частичных сбоев загрузки данных? [Покрытие, Поток исключений]»
 
-   Measurability:
-   - "Are visual hierarchy requirements measurable/testable? [Acceptance Criteria, Spec §FR-1]"
-   - "Can 'balanced visual weight' be objectively verified? [Measurability, Spec §FR-2]"
+   Измеримость:
+   - «Являются ли требования к визуальной иерархии измеримыми/проверяемыми? [Критерии приёмки, Spec §FR-1]»
+   - «Может ли "сбалансированный визуальный вес" быть объективно проверен? [Измеримость, Spec §FR-2]»
 
-   **Scenario Classification & Coverage** (Requirements Quality Focus):
-   - Check if requirements exist for: Primary, Alternate, Exception/Error, Recovery, Non-Functional scenarios
-   - For each scenario class, ask: "Are [scenario type] requirements complete, clear, and consistent?"
-   - If scenario class missing: "Are [scenario type] requirements intentionally excluded or missing? [Gap]"
-   - Include resilience/rollback when state mutation occurs: "Are rollback requirements defined for migration failures? [Gap]"
+   **Классификация и покрытие сценариев** (Фокус на качестве требований):
+   - Проверьте, существуют ли требования для: Основных, Альтернативных, Исключений/Ошибок, Восстановления, Нефункциональных сценариев
+   - Для каждого класса сценариев спросите: «Являются ли требования для [тип сценария] полными, ясными и согласованными?»
+   - Если класс сценариев отсутствует: «Являются ли требования для [тип сценария] намеренно исключёнными или пропущенными? [Gap]»
+   - Включите устойчивость/откат при изменении состояния: «Определены ли требования к откату для сбоев миграции? [Gap]»
 
-   **Traceability Requirements**:
-   - MINIMUM: ≥80% of items MUST include at least one traceability reference
-   - Each item should reference: spec section `[Spec §X.Y]`, or use markers: `[Gap]`, `[Ambiguity]`, `[Conflict]`, `[Assumption]`
-   - If no ID system exists: "Is a requirement & acceptance criteria ID scheme established? [Traceability]"
+   **Требования к трассировке**:
+   - МИНИМУМ: ≥80% элементов ДОЛЖНЫ включать хотя бы одну ссылку на трассировку
+   - Каждый элемент должен ссылаться на: раздел спецификации `[Spec §X.Y]`, или использовать маркеры: `[Gap]`, `[Ambiguity]`, `[Conflict]`, `[Assumption]`
+   - Если система ID отсутствует: «Установлена ли схема ID требований и критериев приёмки? [Трассируемость]»
 
-   **Surface & Resolve Issues** (Requirements Quality Problems):
-   Ask questions about the requirements themselves:
-   - Ambiguities: "Is the term 'fast' quantified with specific metrics? [Ambiguity, Spec §NFR-1]"
-   - Conflicts: "Do navigation requirements conflict between §FR-10 and §FR-10a? [Conflict]"
-   - Assumptions: "Is the assumption of 'always available podcast API' validated? [Assumption]"
-   - Dependencies: "Are external podcast API requirements documented? [Dependency, Gap]"
-   - Missing definitions: "Is 'visual hierarchy' defined with measurable criteria? [Gap]"
+   **Обнаружение и разрешение проблем** (Проблемы качества требований):
+   Задавайте вопросы о самих требованиях:
+   - Неоднозначности: «Количественно ли определён термин "быстрый" с конкретными метриками? [Неоднозначность, Spec §NFR-1]»
+   - Конфликты: «Конфликтуют ли требования к навигации между §FR-10 и §FR-10a? [Конфликт]»
+   - Допущения: «Валидировано ли допущение "API подкастов всегда доступен"? [Допущение]»
+   - Зависимости: «Задокументированы ли требования к внешнему API подкастов? [Зависимость, Gap]»
+   - Отсутствующие определения: «Определена ли "визуальная иерархия" с измеримыми критериями? [Gap]»
 
-   **Content Consolidation**:
-   - Soft cap: If raw candidate items > 40, prioritize by risk/impact
-   - Merge near-duplicates checking the same requirement aspect
-   - If >5 low-impact edge cases, create one item: "Are edge cases X, Y, Z addressed in requirements? [Coverage]"
+   **Консолидация содержимого**:
+   - Мягкий лимит: Если кандидатов > 40, приоритизируйте по риску/влиянию
+   - Объединяйте почти-дубликаты, проверяющие один и тот же аспект требования
+   - Если >5 пограничных случаев с низким влиянием, создайте один элемент: «Адресованы ли в требованиях пограничные случаи X, Y, Z? [Покрытие]»
 
-   **🚫 ABSOLUTELY PROHIBITED** - These make it an implementation test, not a requirements test:
-   - ❌ Any item starting with "Verify", "Test", "Confirm", "Check" + implementation behavior
-   - ❌ References to code execution, user actions, system behavior
-   - ❌ "Displays correctly", "works properly", "functions as expected"
-   - ❌ "Click", "navigate", "render", "load", "execute"
-   - ❌ Test cases, test plans, QA procedures
-   - ❌ Implementation details (frameworks, APIs, algorithms)
+   **🚫 КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО** — Это делает чеклист тестом реализации, а не тестом требований:
+   - ❌ Любой элемент, начинающийся с «Проверить», «Протестировать», «Подтвердить», «Убедиться» + поведение реализации
+   - ❌ Ссылки на выполнение кода, действия пользователя, поведение системы
+   - ❌ «Отображается корректно», «работает правильно», «функционирует как ожидалось»
+   - ❌ «Кликнуть», «перейти», «отрендерить», «загрузить», «выполнить»
+   - ❌ Тест-кейсы, тест-планы, процедуры QA
+   - ❌ Детали реализации (фреймворки, API, алгоритмы)
 
-   **✅ REQUIRED PATTERNS** - These test requirements quality:
-   - ✅ "Are [requirement type] defined/specified/documented for [scenario]?"
-   - ✅ "Is [vague term] quantified/clarified with specific criteria?"
-   - ✅ "Are requirements consistent between [section A] and [section B]?"
-   - ✅ "Can [requirement] be objectively measured/verified?"
-   - ✅ "Are [edge cases/scenarios] addressed in requirements?"
-   - ✅ "Does the spec define [missing aspect]?"
+   **✅ ОБЯЗАТЕЛЬНЫЕ ПАТТЕРНЫ** — Эти проверяют качество требований:
+   - ✅ «Определены ли [тип требований] для [сценарий]?»
+   - ✅ «Количественно ли/уточнено ли [расплывчатый термин] конкретными критериями?»
+   - ✅ «Согласованы ли требования между [раздел A] и [раздел B]?»
+   - ✅ «Может ли [требование] быть объективно измерено/проверено?»
+   - ✅ «Адресованы ли [пограничные случаи/сценарии] в требованиях?»
+   - ✅ «Определяет ли спецификация [отсутствующий аспект]?»
 
-6. **Structure Reference**: Generate the checklist following the canonical template in `.specify/templates/checklist-template.md` for title, meta section, category headings, and ID formatting. If template is unavailable, use: H1 title, purpose/created meta lines, `##` category sections containing `- [ ] CHK### <requirement item>` lines with globally incrementing IDs starting at CHK001.
+6. **Структура ссылки**: Генерируйте чеклист, следуя каноническому шаблону в `.specify/templates/checklist-template.md` для заголовка, мета-раздела, заголовков категорий и форматирования ID. Если шаблон недоступен, используйте: заголовок H1, строки мета-описания/создания, секции категорий `##`, содержащие строки `- [ ] CHK### <элемент требования>` с глобально увеличивающимися ID, начиная с CHK001.
 
-7. **Report**: Output full path to checklist file, item count, and summarize whether the run created a new file or appended to an existing one. Summarize:
-   - Focus areas selected
-   - Depth level
-   - Actor/timing
-   - Any explicit user-specified must-have items incorporated
+7. **Отчёт**: Выведите полный путь к файлу чеклиста, количество элементов и резюмируйте, создала ли запуск новый файл или добавила в существующий. Резюмируйте:
+   - Выбранные области фокусировки
+   - Уровень глубины
+   - Актёр/тайминг
+   - Любые явно указанные пользователем обязательные элементы, включённые в чеклист
 
-**Important**: Each `/speckit-checklist` command invocation uses a short, descriptive checklist filename and either creates a new file or appends to an existing one. This allows:
+**Важно**: Каждый вызов команды `/speckit-checklist` использует краткое описательное имя файла чеклиста и либо создаёт новый файл, либо добавляет в существующий. Это позволяет:
 
-- Multiple checklists of different types (e.g., `ux.md`, `test.md`, `security.md`)
-- Simple, memorable filenames that indicate checklist purpose
-- Easy identification and navigation in the `checklists/` folder
+- Иметь несколько чеклистов разных типов (например, `ux.md`, `test.md`, `security.md`)
+- Простые, запоминающиеся имена файлов, указывающие на назначение чеклиста
+- Лёгкую идентификацию и навигацию в каталоге `checklists/`
 
-To avoid clutter, use descriptive types and clean up obsolete checklists when done.
+Чтобы избежать захламления, используйте описательные типы и удаляйте устаревшие чеклисты после завершения.
 
-## Example Checklist Types & Sample Items
+## Примеры типов чеклистов и примеры элементов
 
-**UX Requirements Quality:** `ux.md`
+**Качество требований UX:** `ux.md`
 
-Sample items (testing the requirements, NOT the implementation):
+Примеры элементов (проверка требований, НЕ реализации):
 
-- "Are visual hierarchy requirements defined with measurable criteria? [Clarity, Spec §FR-1]"
-- "Is the number and positioning of UI elements explicitly specified? [Completeness, Spec §FR-1]"
-- "Are interaction state requirements (hover, focus, active) consistently defined? [Consistency]"
-- "Are accessibility requirements specified for all interactive elements? [Coverage, Gap]"
-- "Is fallback behavior defined when images fail to load? [Edge Case, Gap]"
-- "Can 'prominent display' be objectively measured? [Measurability, Spec §FR-4]"
+- «Определены ли требования к визуальной иерархии с измеримыми критериями? [Ясность, Spec §FR-1]»
+- «Явно ли указаны количество и позиционирование элементов UI? [Полнота, Spec §FR-1]»
+- «Согласованно ли определены требования к состояниям взаимодействия (hover, focus, active)? [Согласованность]»
+- «Указаны ли требования доступности для всех интерактивных элементов? [Покрытие, Gap]»
+- «Определено ли поведение при ошибке загрузки изображений? [Пограничный случай, Gap]»
+- «Может ли "выдающееся отображение" быть объективно измерено? [Измеримость, Spec §FR-4]»
 
-**API Requirements Quality:** `api.md`
+**Качество требований API:** `api.md`
 
-Sample items:
+Примеры элементов:
 
-- "Are error response formats specified for all failure scenarios? [Completeness]"
-- "Are rate limiting requirements quantified with specific thresholds? [Clarity]"
-- "Are authentication requirements consistent across all endpoints? [Consistency]"
-- "Are retry/timeout requirements defined for external dependencies? [Coverage, Gap]"
-- "Is versioning strategy documented in requirements? [Gap]"
+- «Специфицированы ли форматы ответов об ошибках для всех сценариев сбоев? [Полнота]»
+- «Количественно ли определены требования к ограничению скорости с конкретными порогами? [Ясность]»
+- «Согласованы ли требования к аутентификации для всех эндпоинтов? [Согласованность]»
+- «Определены ли требования к повторным попыткам/тайм-аутам для внешних зависимостей? [Покрытие, Gap]»
+- «Задокументирована ли стратегия версионирования в требованиях? [Gap]»
 
-**Performance Requirements Quality:** `performance.md`
+**Качество требований к производительности:** `performance.md`
 
-Sample items:
+Примеры элементов:
 
-- "Are performance requirements quantified with specific metrics? [Clarity]"
-- "Are performance targets defined for all critical user journeys? [Coverage]"
-- "Are performance requirements under different load conditions specified? [Completeness]"
-- "Can performance requirements be objectively measured? [Measurability]"
-- "Are degradation requirements defined for high-load scenarios? [Edge Case, Gap]"
+- «Количественно ли определены требования к производительности с конкретными метриками? [Ясность]»
+- «Определены ли целевые показатели производительности для всех критических пользовательских сценариев? [Покрытие]»
+- «Специфицированы ли требования к производительности при различных нагрузках? [Полнота]»
+- «Могут ли требования к производительности быть объективно измерены? [Измеримость]»
+- «Определены ли требования к деградации для сценариев высокой нагрузки? [Пограничный случай, Gap]»
 
-**Security Requirements Quality:** `security.md`
+**Качество требований безопасности:** `security.md`
 
-Sample items:
+Примеры элементов:
 
-- "Are authentication requirements specified for all protected resources? [Coverage]"
-- "Are data protection requirements defined for sensitive information? [Completeness]"
-- "Is the threat model documented and requirements aligned to it? [Traceability]"
-- "Are security requirements consistent with compliance obligations? [Consistency]"
-- "Are security failure/breach response requirements defined? [Gap, Exception Flow]"
+- «Специфицированы ли требования к аутентификации для всех защищённых ресурсов? [Покрытие]»
+- «Определены ли требования к защите данных для конфиденциальной информации? [Полнота]»
+- «Задокументирована ли модель угроз и согласованы ли с ней требования? [Трассируемость]»
+- «Согласованы ли требования безопасности с обязательствами по соответствию? [Согласованность]»
+- «Определены ли требования к реагированию на инциденты безопасности/нарушения? [Gap, Поток исключений]»
 
-## Anti-Examples: What NOT To Do
+## Анти-примеры: чего НЕ делать
 
-**❌ WRONG - These test implementation, not requirements:**
+**❌ НЕПРАВИЛЬНО — Это проверяет реализацию, а не требования:**
 
 ```markdown
-- [ ] CHK001 - Verify landing page displays 3 episode cards [Spec §FR-001]
-- [ ] CHK002 - Test hover states work correctly on desktop [Spec §FR-003]
-- [ ] CHK003 - Confirm logo click navigates to home page [Spec §FR-010]
-- [ ] CHK004 - Check that related episodes section shows 3-5 items [Spec §FR-005]
+- [ ] CHK001 - Проверить, что главная страница отображает 3 карточки эпизодов [Spec §FR-001]
+- [ ] CHK002 - Протестировать, что состояния hover работают корректно на десктопе [Spec §FR-003]
+- [ ] CHK003 - Подтвердить, что клик по логотипу ведёт на главную страницу [Spec §FR-010]
+- [ ] CHK004 - Убедиться, что раздел связанных эпизодов показывает 3-5 элементов [Spec §FR-005]
 ```
 
-**✅ CORRECT - These test requirements quality:**
+**✅ ПРАВИЛЬНО — Это проверяет качество требований:**
 
 ```markdown
-- [ ] CHK001 - Are the number and layout of featured episodes explicitly specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are hover state requirements consistently defined for all interactive elements? [Consistency, Spec §FR-003]
-- [ ] CHK003 - Are navigation requirements clear for all clickable brand elements? [Clarity, Spec §FR-010]
-- [ ] CHK004 - Is the selection criteria for related episodes documented? [Gap, Spec §FR-005]
-- [ ] CHK005 - Are loading state requirements defined for asynchronous episode data? [Gap]
-- [ ] CHK006 - Can "visual hierarchy" requirements be objectively measured? [Measurability, Spec §FR-001]
+- [ ] CHK001 - Указаны ли количество и расположение избранных эпизодов? [Полнота, Spec §FR-001]
+- [ ] CHK002 - Согласованно ли определены требования к состоянию hover для всех интерактивных элементов? [Согласованность, Spec §FR-003]
+- [ ] CHK003 - Ясны ли требования к навигации для всех кликабельных элементов бренда? [Ясность, Spec §FR-010]
+- [ ] CHK004 - Задокументированы ли критерии отбора для связанных эпизодов? [Gap, Spec §FR-005]
+- [ ] CHK005 - Определены ли требования к состоянию загрузки для асинхронных данных эпизодов? [Gap]
+- [ ] CHK006 - Могут ли требования к "визуальной иерархии" быть объективно измерены? [Измеримость, Spec §FR-001]
 ```
 
-**Key Differences:**
+**Ключевые различия:**
 
-- Wrong: Tests if the system works correctly
-- Correct: Tests if the requirements are written correctly
-- Wrong: Verification of behavior
-- Correct: Validation of requirement quality
-- Wrong: "Does it do X?"
-- Correct: "Is X clearly specified?"
+- Неправильно: Проверяет, работает ли система корректно
+- Правильно: Проверяет, корректно ли написаны требования
+- Неправильно: Верификация поведения
+- Правильно: Валидация качества требований
+- Неправильно: «Делает ли это X?»
+- Правильно: «Ясно ли специфицировано X?»
 
-## Post-Execution Checks
+## Проверки после выполнения
 
-**Check for extension hooks (after checklist generation)**:
-Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_checklist` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (после генерации чеклиста)**:
+Проверить, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.after_checklist`
+- Если YAML не может быть разобран или недействителен, пропустить проверку хуков без уведомлений и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно null/пустое, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный хук**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический хук**: {extension}
+    Выполнение: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить без уведомлений

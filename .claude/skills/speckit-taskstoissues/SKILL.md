@@ -1,7 +1,7 @@
 ---
 name: "speckit-taskstoissues"
-description: "Convert existing tasks into actionable, dependency-ordered GitHub issues for the feature based on available design artifacts."
-argument-hint: "Optional filter or label for GitHub issues"
+description: "Преобразовать существующие задачи в практичные GitHub-задачи, упорядоченные по зависимостям, для функции на основе доступных артефактов проектирования."
+argument-hint: "Необязательный фильтр или метка для GitHub-задач"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
@@ -11,27 +11,27 @@ disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Предварительные проверки
 
-**Check for extension hooks (before tasks-to-issues conversion)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_taskstoissues` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (перед конвертацией задач в GitHub-задачи)**:
+- Проверить, существует ли файл `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.before_taskstoissues`
+- Если YAML не удаётся разобрать или он некорректен, пропустить проверку хуков молча и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно равно null/пусто, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
     ## Extension Hooks
 
@@ -42,7 +42,7 @@ You **MUST** consider the user input before proceeding (if not empty).
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
     ## Extension Hooks
 
@@ -50,41 +50,41 @@ You **MUST** consider the user input before proceeding (if not empty).
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Дождаться результата выполнения команды хука перед переходом к Плану.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить молча
 
-## Outline
+## План
 
-1. Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
-1. From the executed script, extract the path to **tasks**.
-1. Get the Git remote by running:
+1. Запустить `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks` из корня репозитория и разобрать FEATURE_DIR и список AVAILABLE_DOCS. Все пути должны быть абсолютными. Для одинарных кавычек в аргументах, таких как "I'm Groot", использовать синтаксис экранирования: например, 'I'\''m Groot' (или по возможности двойные кавычки: "I'm Groot").
+1. Из выполненного скрипта извлечь путь к **задачам**.
+1. Получить Git-remote, выполнив:
 
 ```bash
 git config --get remote.origin.url
 ```
 
 > [!CAUTION]
-> ONLY PROCEED TO NEXT STEPS IF THE REMOTE IS A GITHUB URL
+> ПЕРЕХОДИТЬ К СЛЕДУЮЩИМ ШАГАМ, ТОЛЬКО ЕСЛИ REMOTE ЯВЛЯЕТСЯ GITHUB URL
 
-1. For each task in the list, use the GitHub MCP server to create a new issue in the repository that is representative of the Git remote.
+1. Для каждой задачи в списке использовать GitHub MCP-сервер для создания новой задачи в репозитории, соответствующем Git-remote.
 
 > [!CAUTION]
-> UNDER NO CIRCUMSTANCES EVER CREATE ISSUES IN REPOSITORIES THAT DO NOT MATCH THE REMOTE URL
+> ПРИ НИКАКИХ ОБСТОЯТЕЛЬСТВАХ НЕ СОЗДАВАТЬ ЗАДАЧИ В РЕПОЗИТОРИЯХ, НЕ СООТВЕТСТВУЮЩИХ REMOTE URL
 
-## Post-Execution Checks
+## Проверки после выполнения
 
-**Check for extension hooks (after tasks-to-issues conversion)**:
-Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_taskstoissues` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (после конвертации задач в GitHub-задачи)**:
+Проверить, существует ли файл `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитать его и найти записи под ключом `hooks.after_taskstoissues`
+- Если YAML не удаётся разобрать или он некорректен, пропустить проверку хуков молча и продолжить обычную работу
+- Отфильтровать хуки, у которых `enabled` явно равно `false`. Считать хуки без поля `enabled` включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытаться интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно равно null/пусто, считать хук исполняемым
+  - Если хук определяет непустое `condition`, пропустить хук и оставить вычисление условия реализации HookExecutor
+- При построении slash-команд из имён команд хуков заменять точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука вывести следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
     ## Extension Hooks
 
@@ -95,7 +95,7 @@ Check if `.specify/extensions.yml` exists in the project root.
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
     ## Extension Hooks
 
@@ -103,4 +103,4 @@ Check if `.specify/extensions.yml` exists in the project root.
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустить молча

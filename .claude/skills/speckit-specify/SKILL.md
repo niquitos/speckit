@@ -1,330 +1,330 @@
 ---
 name: "speckit-specify"
-description: "Create or update the feature specification from a natural language feature description."
-argument-hint: "Describe the feature you want to specify"
+description: "Создание или обновление спецификации функции на основе описания на естественном языке."
+argument-hint: "Опишите функцию, которую нужно специфицировать"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/specify.md"
-user-invocable: true
-disable-model-invocation: false
+  user-invocable: true
+  disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пустой).
 
-## Pre-Execution Checks
+## Проверки перед выполнением
 
-**Check for extension hooks (before specification)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_specify` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (перед спецификацией)**:
+- Проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+- Если существует, прочитайте его и найдите записи под ключом `hooks.before_specify`
+- Если YAML не может быть разобран или некорректен, пропустите проверку хуков без уведомлений и продолжайте как обычно
+- Отфильтруйте хуки, у которых `enabled` явно равно `false`. Хуки без поля `enabled` считаются включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно равно null/пустое, считайте хук исполняемым
+  - Если хук определяет непустое `condition`, пропустите хук и оставьте вычисление условия реализации HookExecutor
+- При формировании slash-команд из имён команд хуков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука выведите следующее в зависимости от флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный Pre-Hook**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический Pre-Hook**: {extension}
+    Выполнение: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+    Дождитесь результата выполнения команды хука перед переходом к плану.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомлений
 
-## Outline
+## План
 
-The text the user typed after `/speckit-specify` in the triggering message **is** the feature description. Assume you always have it available in this conversation even if `$ARGUMENTS` appears literally below. Do not ask the user to repeat it unless they provided an empty command.
+Текст, введённый пользователем после `/speckit-specify` в сообщении-триггере, **и есть** описание функции. Считайте, что он всегда доступен в этом диалоге, даже если `$ARGUMENTS` отображается буквально ниже. Не просите пользователя повторять его, если только он не передал пустую команду.
 
-Given that feature description, do this:
+Учитывая описание функции, выполните следующее:
 
-1. **Generate a concise short name** (2-4 words) for the feature:
-   - Analyze the feature description and extract the most meaningful keywords
-   - Create a 2-4 word short name that captures the essence of the feature
-   - Use action-noun format when possible (e.g., "add-user-auth", "fix-payment-bug")
-   - Preserve technical terms and acronyms (OAuth2, API, JWT, etc.)
-   - Keep it concise but descriptive enough to understand the feature at a glance
-   - Examples:
+1. **Создайте краткое имя** (2-4 слова) для функции:
+   - Проанализируйте описание функции и выделите наиболее значимые ключевые слова
+   - Создайте краткое имя из 2-4 слов, отражающее суть функции
+   - По возможности используйте формат «действие-существительное» (например, "add-user-auth", "fix-payment-bug")
+   - Сохраняйте технические термины и аббревиатуры (OAuth2, API, JWT и т.д.)
+   - Делайте его кратким, но достаточно описательным, чтобы понять функцию с первого взгляда
+   - Примеры:
      - "I want to add user authentication" → "user-auth"
      - "Implement OAuth2 integration for the API" → "oauth2-api-integration"
      - "Create a dashboard for analytics" → "analytics-dashboard"
      - "Fix payment processing timeout bug" → "fix-payment-timeout"
 
-2. **Branch creation** (optional, via hook):
+2. **Создание ветки** (опционально, через хук):
 
-   If a `before_specify` hook ran successfully in the Pre-Execution Checks above, it will have created/switched to a git branch and output JSON containing `BRANCH_NAME` and `FEATURE_NUM`. Note these values for reference, but the branch name does **not** dictate the spec directory name.
+   Если хук `before_specify` успешно выполнился на этапе проверок перед выполнением выше, он создаст/переключится на git-ветку и выведет JSON с `BRANCH_NAME` и `FEATURE_NUM`. Запомните эти значения для справки, но имя ветки **не** определяет имя каталога спецификации.
 
-   If the user explicitly provided `GIT_BRANCH_NAME`, pass it through to the hook so the branch script uses the exact value as the branch name (bypassing all prefix/suffix generation).
+   Если пользователь явно указал `GIT_BRANCH_NAME`, передайте его в хук, чтобы скрипт ветки использовал точное значение как имя ветки (обходя всю генерацию префиксов/суффиксов).
 
-3. **Create the spec feature directory**:
+3. **Создайте каталог спецификации функции**:
 
-   Specs live under the default `specs/` directory unless the user explicitly provides `SPECIFY_FEATURE_DIRECTORY`.
+   Спецификации хранятся в каталоге `specs/` по умолчанию, если пользователь явно не указал `SPECIFY_FEATURE_DIRECTORY`.
 
-   **Resolution order for `SPECIFY_FEATURE_DIRECTORY`**:
-   1. If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY` (e.g., via environment variable, argument, or configuration), use it as-is
-   2. Otherwise, auto-generate it under `specs/`:
-      - Check `.specify/init-options.json` for `branch_numbering`
-      - If `"timestamp"`: prefix is `YYYYMMDD-HHMMSS` (current timestamp)
-      - If `"sequential"` or absent: prefix is `NNN` (next available 3-digit number after scanning existing directories in `specs/`)
-      - Construct the directory name: `<prefix>-<short-name>` (e.g., `003-user-auth` or `20260319-143022-user-auth`)
-      - Set `SPECIFY_FEATURE_DIRECTORY` to `specs/<directory-name>`
+   **Порядок разрешения `SPECIFY_FEATURE_DIRECTORY`**:
+   1. Если пользователь явно указал `SPECIFY_FEATURE_DIRECTORY` (например, через переменную окружения, аргумент или конфигурацию), используйте как есть
+   2. Иначе автогенерируйте внутри `specs/`:
+      - Проверьте `.specify/init-options.json` на наличие `branch_numbering`
+      - Если `"timestamp"`: префикс — `YYYYMMDD-HHMMSS` (текущая метка времени)
+      - Если `"sequential"` или отсутствует: префикс — `NNN` (следующий доступный 3-значный номер после сканирования существующих каталогов в `specs/`)
+      - Сформируйте имя каталога: `<prefix>-<short-name>` (например, `003-user-auth` или `20260319-143022-user-auth`)
+      - Установите `SPECIFY_FEATURE_DIRECTORY` в `specs/<directory-name>`
 
-   **Create the directory and spec file**:
+   **Создайте каталог и файл спецификации**:
    - `mkdir -p SPECIFY_FEATURE_DIRECTORY`
-   - Copy `.specify/templates/spec-template.md` to `SPECIFY_FEATURE_DIRECTORY/spec.md` as the starting point
-   - Set `SPEC_FILE` to `SPECIFY_FEATURE_DIRECTORY/spec.md`
-   - Persist the resolved path to `.specify/feature.json`:
+   - Скопируйте `.specify/templates/spec-template.md` в `SPECIFY_FEATURE_DIRECTORY/spec.md` как отправную точку
+   - Установите `SPEC_FILE` в `SPECIFY_FEATURE_DIRECTORY/spec.md`
+   - Сохраните разрешённый путь в `.specify/feature.json`:
      ```json
      {
        "feature_directory": "<resolved feature dir>"
      }
      ```
-     Write the actual resolved directory path value (for example, `specs/003-user-auth`), not the literal string `SPECIFY_FEATURE_DIRECTORY`.
-     This allows downstream commands (`/speckit-plan`, `/speckit-tasks`, etc.) to locate the feature directory without relying on git branch name conventions.
+     Запишите фактическое значение разрешённого пути к каталогу (например, `specs/003-user-auth`), а не буквальную строку `SPECIFY_FEATURE_DIRECTORY`.
+     Это позволяет последующим командам (`/speckit-plan`, `/speckit-tasks` и др.) находить каталог функции без привязки к соглашениям об именовании git-веток.
 
-   **IMPORTANT**:
-   - You must only create one feature per `/speckit-specify` invocation
-   - The spec directory name and the git branch name are independent — they may be the same but that is the user's choice
-   - The spec directory and file are always created by this command, never by the hook
+   **ВАЖНО**:
+   - Необходимо создавать только одну функцию за вызов `/speckit-specify`
+   - Имя каталога спецификации и имя git-ветки независимы — они могут совпадать, но это выбор пользователя
+   - Каталог спецификации и файл всегда создаются этой командой, никогда хуком
 
-4. Load `.specify/templates/spec-template.md` to understand required sections.
+4. Загрузите `.specify/templates/spec-template.md`, чтобы понять обязательные разделы.
 
-5. Follow this execution flow:
-    1. Parse user description from arguments
-       If empty: ERROR "No feature description provided"
-    2. Extract key concepts from description
-       Identify: actors, actions, data, constraints
-    3. For unclear aspects:
-       - Make informed guesses based on context and industry standards
-       - Only mark with [NEEDS CLARIFICATION: specific question] if:
-         - The choice significantly impacts feature scope or user experience
-         - Multiple reasonable interpretations exist with different implications
-         - No reasonable default exists
-       - **LIMIT: Maximum 3 [NEEDS CLARIFICATION] markers total**
-       - Prioritize clarifications by impact: scope > security/privacy > user experience > technical details
-    4. Fill User Scenarios & Testing section
-       If no clear user flow: ERROR "Cannot determine user scenarios"
-    5. Generate Functional Requirements
-       Each requirement must be testable
-       Use reasonable defaults for unspecified details (document assumptions in Assumptions section)
-    6. Define Success Criteria
-       Create measurable, technology-agnostic outcomes
-       Include both quantitative metrics (time, performance, volume) and qualitative measures (user satisfaction, task completion)
-       Each criterion must be verifiable without implementation details
-    7. Identify Key Entities (if data involved)
-    8. Return: SUCCESS (spec ready for planning)
+5. Следуйте этому порядку выполнения:
+    1. Разберите описание пользователя из аргументов
+       Если пусто: ОШИБКА "Не предоставлено описание функции"
+    2. Извлеките ключевые концепции из описания
+       Определите: действующих лиц, действия, данные, ограничения
+    3. Для неясных аспектов:
+       - Делайте обоснованные предположения на основе контекста и отраслевых стандартов
+       - Отмечайте [NEEDS CLARIFICATION: конкретный вопрос] только если:
+         - Выбор существенно влияет на область функции или пользовательский опыт
+         - Существует несколько разумных интерпретаций с разными последствиями
+         - Нет разумного значения по умолчанию
+       - **ЛИМИТ: Максимум 3 маркера [NEEDS CLARIFICATION] всего**
+       - Приоритизируйте уточнения по влиянию: область > безопасность/конфиденциальность > пользовательский опыт > технические детали
+    4. Заполните раздел «Пользовательские сценарии и тестирование»
+       Если нет ясного пользовательского потока: ОШИБКА "Невозможно определить пользовательские сценарии"
+    5. Сгенерируйте функциональные требования
+       Каждое требование должно быть проверяемым
+       Используйте разумные значения по умолчанию для неуказанных деталей (документируйте допущения в разделе «Допущения»)
+    6. Определите критерии успеха
+       Создайте измеримые, не зависящие от технологий результаты
+       Включите как количественные метрики (время, производительность, объём), так и качественные показатели (удовлетворённость пользователей, завершение задач)
+       Каждый критерий должен быть верифицируем без деталей реализации
+    7. Определите ключевые сущности (если задействованы данные)
+    8. Верните: УСПЕХ (спецификация готова к планированию)
 
-6. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
+6. Запишите спецификацию в SPEC_FILE, используя структуру шаблона, заменяя плейсхолдеры конкретными деталями, извлечёнными из описания функции (аргументов), с сохранением порядка разделов и заголовков.
 
-7. **Specification Quality Validation**: After writing the initial spec, validate it against quality criteria:
+7. **Валидация качества спецификации**: После записи начальной спецификации проверьте её на соответствие критериям качества:
 
-   a. **Create Spec Quality Checklist**: Generate a checklist file at `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md` using the checklist template structure with these validation items:
+   a. **Создайте чеклист качества спецификации**: Сгенерируйте файл чеклиста в `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md`, используя структуру шаблона чеклиста со следующими пунктами проверки:
 
       ```markdown
-      # Specification Quality Checklist: [FEATURE NAME]
+      # Чеклист качества спецификации: [ИМЯ ФУНКЦИИ]
       
-      **Purpose**: Validate specification completeness and quality before proceeding to planning
-      **Created**: [DATE]
-      **Feature**: [Link to spec.md]
+      **Цель**: Проверить полноту и качество спецификации перед переходом к планированию
+      **Создано**: [ДАТА]
+      **Функция**: [Ссылка на spec.md]
       
-      ## Content Quality
+      ## Качество содержания
       
-      - [ ] No implementation details (languages, frameworks, APIs)
-      - [ ] Focused on user value and business needs
-      - [ ] Written for non-technical stakeholders
-      - [ ] All mandatory sections completed
+      - [ ] Нет деталей реализации (языки, фреймворки, API)
+      - [ ] Сосредоточено на ценности для пользователей и бизнес-потребностях
+      - [ ] Написано для нетехнических заинтересованных сторон
+      - [ ] Все обязательные разделы заполнены
       
-      ## Requirement Completeness
+      ## Полнота требований
       
-      - [ ] No [NEEDS CLARIFICATION] markers remain
-      - [ ] Requirements are testable and unambiguous
-      - [ ] Success criteria are measurable
-      - [ ] Success criteria are technology-agnostic (no implementation details)
-      - [ ] All acceptance scenarios are defined
-      - [ ] Edge cases are identified
-      - [ ] Scope is clearly bounded
-      - [ ] Dependencies and assumptions identified
+      - [ ] Не осталось маркеров [NEEDS CLARIFICATION]
+      - [ ] Требования проверяемы и однозначны
+      - [ ] Критерии успеха измеримы
+      - [ ] Критерии успеха не зависят от технологий (без деталей реализации)
+      - [ ] Все сценарии приёмки определены
+      - [ ] Пограничные случаи идентифицированы
+      - [ ] Область функции чётко ограничена
+      - [ ] Зависимости и допущения идентифицированы
       
-      ## Feature Readiness
+      ## Готовность функции
       
-      - [ ] All functional requirements have clear acceptance criteria
-      - [ ] User scenarios cover primary flows
-      - [ ] Feature meets measurable outcomes defined in Success Criteria
-      - [ ] No implementation details leak into specification
+      - [ ] Все функциональные требования имеют чёткие критерии приёмки
+      - [ ] Пользовательские сценарии охватывают основные потоки
+      - [ ] Функция соответствует измеримым результатам, определённым в критериях успеха
+      - [ ] В спецификацию не попадают детали реализации
       
-      ## Notes
+      ## Заметки
       
-      - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
+      - Незавершённые пункты требуют обновления спецификации перед `/speckit-clarify` или `/speckit-plan`
       ```
 
-   b. **Run Validation Check**: Review the spec against each checklist item:
-      - For each item, determine if it passes or fails
-      - Document specific issues found (quote relevant spec sections)
+   b. **Выполните проверку валидации**: Рассмотрите спецификацию по каждому пункту чеклиста:
+      - Для каждого пункта определите, пройдён он или нет
+      - Задокументируйте найденные проблемы (цитируйте соответствующие разделы спецификации)
 
-   c. **Handle Validation Results**:
+   c. **Обработка результатов валидации**:
 
-      - **If all items pass**: Mark checklist complete and proceed to step 8
+      - **Если все пункты пройдены**: Отметьте чеклист как завершённый и перейдите к шагу 8
 
-      - **If items fail (excluding [NEEDS CLARIFICATION])**:
-        1. List the failing items and specific issues
-        2. Update the spec to address each issue
-        3. Re-run validation until all items pass (max 3 iterations)
-        4. If still failing after 3 iterations, document remaining issues in checklist notes and warn user
+      - **Если есть непройденные пункты (исключая [NEEDS CLARIFICATION])**:
+        1. Перечислите непройденные пункты и конкретные проблемы
+        2. Обновите спецификацию для устранения каждой проблемы
+        3. Повторите валидацию, пока все пункты не будут пройдены (максимум 3 итерации)
+        4. Если после 3 итераций остались непройденные пункты, задокументируйте оставшиеся проблемы в заметках чеклиста и предупредите пользователя
 
-      - **If [NEEDS CLARIFICATION] markers remain**:
-        1. Extract all [NEEDS CLARIFICATION: ...] markers from the spec
-        2. **LIMIT CHECK**: If more than 3 markers exist, keep only the 3 most critical (by scope/security/UX impact) and make informed guesses for the rest
-        3. For each clarification needed (max 3), present options to user in this format:
+      - **Если остались маркеры [NEEDS CLARIFICATION]**:
+        1. Извлеките все маркеры [NEEDS CLARIFICATION: ...] из спецификации
+        2. **ПРОВЕРКА ЛИМИТА**: Если более 3 маркеров, оставьте только 3 самых критичных (по влиянию на область/безопасность/UX), а для остальных сделайте обоснованные предположения
+        3. Для каждого уточнения (максимум 3) представьте варианты пользователю в следующем формате:
 
            ```markdown
-           ## Question [N]: [Topic]
+           ## Вопрос [N]: [Тема]
            
-           **Context**: [Quote relevant spec section]
+           **Контекст**: [Цитата из соответствующего раздела спецификации]
            
-           **What we need to know**: [Specific question from NEEDS CLARIFICATION marker]
+           **Что нужно узнать**: [Конкретный вопрос из маркера NEEDS CLARIFICATION]
            
-           **Suggested Answers**:
+           **Предлагаемые ответы**:
            
-           | Option | Answer | Implications |
-           |--------|--------|--------------|
-           | A      | [First suggested answer] | [What this means for the feature] |
-           | B      | [Second suggested answer] | [What this means for the feature] |
-           | C      | [Third suggested answer] | [What this means for the feature] |
-           | Custom | Provide your own answer | [Explain how to provide custom input] |
+           | Вариант | Ответ | Последствия |
+           |---------|-------|-------------|
+           | A       | [Первый предлагаемый ответ] | [Что это значит для функции] |
+           | B       | [Второй предлагаемый ответ] | [Что это значит для функции] |
+           | C       | [Третий предлагаемый ответ] | [Что это значит для функции] |
+           | Свой    | Укажите свой ответ | [Объяснение, как предоставить свой вариант] |
            
-           **Your choice**: _[Wait for user response]_
+           **Ваш выбор**: _[Ожидайте ответ пользователя]_
            ```
 
-        4. **CRITICAL - Table Formatting**: Ensure markdown tables are properly formatted:
-           - Use consistent spacing with pipes aligned
-           - Each cell should have spaces around content: `| Content |` not `|Content|`
-           - Header separator must have at least 3 dashes: `|--------|`
-           - Test that the table renders correctly in markdown preview
-        5. Number questions sequentially (Q1, Q2, Q3 - max 3 total)
-        6. Present all questions together before waiting for responses
-        7. Wait for user to respond with their choices for all questions (e.g., "Q1: A, Q2: Custom - [details], Q3: B")
-        8. Update the spec by replacing each [NEEDS CLARIFICATION] marker with the user's selected or provided answer
-        9. Re-run validation after all clarifications are resolved
+        4. **КРИТИЧЕСКИ ВАЖНО — Форматирование таблиц**: Убедитесь, что markdown-таблицы отформатированы корректно:
+           - Используйте единообразные отступы с выровненными вертикальными чертами
+           - В каждой ячейке должны быть пробелы вокруг содержимого: `| Содержимое |`, а не `|Содержимое|`
+           - Разделитель заголовков должен содержать не менее 3 дефисов: `|---------|`
+           - Убедитесь, что таблица корректно отображается в markdown-просмотре
+        5. Нумеруйте вопросы последовательно (Q1, Q2, Q3 — максимум 3 всего)
+        6. Представьте все вопросы вместе перед ожиданием ответов
+        7. Дождитесь ответа пользователя с выбором по всем вопросам (например, "Q1: A, Q2: Свой — [подробности], Q3: B")
+        8. Обновите спецификацию, заменив каждый маркер [NEEDS CLARIFICATION] выбранным или предоставленным пользователем ответом
+        9. Повторите валидацию после разрешения всех уточнений
 
-   d. **Update Checklist**: After each validation iteration, update the checklist file with current pass/fail status
+   d. **Обновите чеклист**: После каждой итерации валидации обновите файл чеклиста текущим статусом пройдено/не пройдено
 
-8. **Report completion** to the user with:
-   - `SPECIFY_FEATURE_DIRECTORY` — the feature directory path
-   - `SPEC_FILE` — the spec file path
-   - Checklist results summary
-   - Readiness for the next phase (`/speckit-clarify` or `/speckit-plan`)
+8. **Сообщите о завершении** пользователю с указанием:
+   - `SPECIFY_FEATURE_DIRECTORY` — путь к каталогу функции
+   - `SPEC_FILE` — путь к файлу спецификации
+   - Сводка результатов чеклиста
+   - Готовность к следующему этапу (`/speckit-clarify` или `/speckit-plan`)
 
-9. **Check for extension hooks**: After reporting completion, check if `.specify/extensions.yml` exists in the project root.
-   - If it exists, read it and look for entries under the `hooks.after_specify` key
-   - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-   - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-   - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-     - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-     - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-   - When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-   - For each executable hook, output the following based on its `optional` flag:
-     - **Optional hook** (`optional: true`):
+9. **Проверка хуков расширений**: После сообщения о завершении проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+   - Если существует, прочитайте его и найдите записи под ключом `hooks.after_specify`
+   - Если YAML не может быть разобран или некорректен, пропустите проверку хуков без уведомлений и продолжайте как обычно
+   - Отфильтруйте хуки, у которых `enabled` явно равно `false`. Хуки без поля `enabled` считаются включёнными по умолчанию.
+   - Для каждого оставшегося хука **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+     - Если у хука нет поля `condition`, или оно равно null/пустое, считайте хук исполняемым
+     - Если хук определяет непустое `condition`, пропустите хук и оставьте вычисление условия реализации HookExecutor
+   - При формировании slash-команд из имён команд хуков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+   - Для каждого исполняемого хука выведите следующее в зависимости от флага `optional`:
+     - **Необязательный хук** (`optional: true`):
        ```
-       ## Extension Hooks
+       ## Хуки расширений
 
-       **Optional Hook**: {extension}
-       Command: `/{command}`
-       Description: {description}
+       **Необязательный Hook**: {extension}
+       Команда: `/{command}`
+       Описание: {description}
 
-       Prompt: {prompt}
-       To execute: `/{command}`
+       Подсказка: {prompt}
+       Для выполнения: `/{command}`
        ```
-     - **Mandatory hook** (`optional: false`):
+     - **Обязательный хук** (`optional: false`):
        ```
-       ## Extension Hooks
+       ## Хуки расширений
 
-       **Automatic Hook**: {extension}
-       Executing: `/{command}`
+       **Автоматический Hook**: {extension}
+       Выполнение: `/{command}`
        EXECUTE_COMMAND: {command}
        ```
-   - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+   - Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомлений
 
-**NOTE:** Branch creation is handled by the `before_specify` hook (git extension). Spec directory and file creation are always handled by this core command.
+**ПРИМЕЧАНИЕ:** Создание ветки обрабатывается хуком `before_specify` (git-расширение). Создание каталога и файла спецификации всегда обрабатывается этой основной командой.
 
-## Quick Guidelines
+## Краткие рекомендации
 
-- Focus on **WHAT** users need and **WHY**.
-- Avoid HOW to implement (no tech stack, APIs, code structure).
-- Written for business stakeholders, not developers.
-- DO NOT create any checklists that are embedded in the spec. That will be a separate command.
+- Сосредоточьтесь на **ЧТО** нужно пользователям и **ПОЧЕМУ**.
+- Избегайте КАК реализовать (без технологического стека, API, структуры кода).
+- Пишите для бизнес-заинтересованных сторон, а не для разработчиков.
+- НЕ создавайте чеклисты, встроенные в спецификацию. Это будет отдельная команда.
 
-### Section Requirements
+### Требования к разделам
 
-- **Mandatory sections**: Must be completed for every feature
-- **Optional sections**: Include only when relevant to the feature
-- When a section doesn't apply, remove it entirely (don't leave as "N/A")
+- **Обязательные разделы**: Должны быть заполнены для каждой функции
+- **Необязательные разделы**: Включайте только если относятся к функции
+- Если раздел не применяется, удалите его полностью (не оставляйте как «Н/Д»)
 
-### For AI Generation
+### Для генерации ИИ
 
-When creating this spec from a user prompt:
+При создании спецификации по запросу пользователя:
 
-1. **Make informed guesses**: Use context, industry standards, and common patterns to fill gaps
-2. **Document assumptions**: Record reasonable defaults in the Assumptions section
-3. **Limit clarifications**: Maximum 3 [NEEDS CLARIFICATION] markers - use only for critical decisions that:
-   - Significantly impact feature scope or user experience
-   - Have multiple reasonable interpretations with different implications
-   - Lack any reasonable default
-4. **Prioritize clarifications**: scope > security/privacy > user experience > technical details
-5. **Think like a tester**: Every vague requirement should fail the "testable and unambiguous" checklist item
-6. **Common areas needing clarification** (only if no reasonable default exists):
-   - Feature scope and boundaries (include/exclude specific use cases)
-   - User types and permissions (if multiple conflicting interpretations possible)
-   - Security/compliance requirements (when legally/financially significant)
+1. **Делайте обоснованные предположения**: Используйте контекст, отраслевые стандарты и распространённые паттерны для заполнения пробелов
+2. **Документируйте допущения**: Записывайте разумные значения по умолчанию в разделе «Допущения»
+3. **Ограничивайте уточнения**: Максимум 3 маркера [NEEDS CLARIFICATION] — используйте только для критических решений, которые:
+   - Существенно влияют на область функции или пользовательский опыт
+   - Имеют несколько разумных интерпретаций с разными последствиями
+   - Не имеют разумного значения по умолчанию
+4. **Приоритизируйте уточнения**: область > безопасность/конфиденциальность > пользовательский опыт > технические детали
+5. **Мыслите как тестировщик**: Каждое расплывчатое требование должно не проходить проверку «проверяемо и однозначно» в чеклисте
+6. **Типичные области, требующие уточнения** (только если нет разумного значения по умолчанию):
+   - Область функции и её границы (включить/исключить конкретные сценарии использования)
+   - Типы пользователей и разрешения (если возможны несколько конфликтующих интерпретаций)
+   - Требования безопасности/соответствия (когда это юридически/финансово значимо)
 
-**Examples of reasonable defaults** (don't ask about these):
+**Примеры разумных значений по умолчанию** (не спрашивайте об этом):
 
-- Data retention: Industry-standard practices for the domain
-- Performance targets: Standard web/mobile app expectations unless specified
-- Error handling: User-friendly messages with appropriate fallbacks
-- Authentication method: Standard session-based or OAuth2 for web apps
-- Integration patterns: Use project-appropriate patterns (REST/GraphQL for web services, function calls for libraries, CLI args for tools, etc.)
+- Хранение данных: Отраслевые стандартные практики для данной предметной области
+- Целевые показатели производительности: Стандартные ожидания для веб/мобильных приложений, если не указано иное
+- Обработка ошибок: Понятные пользователю сообщения с соответствующими запасными вариантами
+- Метод аутентификации: Стандартная сессионная аутентификация или OAuth2 для веб-приложений
+- Паттерны интеграции: Используйте паттерны, подходящие проекту (REST/GraphQL для веб-сервисов, вызовы функций для библиотек, аргументы CLI для инструментов и т.д.)
 
-### Success Criteria Guidelines
+### Рекомендации по критериям успеха
 
-Success criteria must be:
+Критерии успеха должны быть:
 
-1. **Measurable**: Include specific metrics (time, percentage, count, rate)
-2. **Technology-agnostic**: No mention of frameworks, languages, databases, or tools
-3. **User-focused**: Describe outcomes from user/business perspective, not system internals
-4. **Verifiable**: Can be tested/validated without knowing implementation details
+1. **Измеримыми**: Включайте конкретные метрики (время, процент, количество, скорость)
+2. **Не зависящими от технологий**: Без упоминания фреймворков, языков, баз данных или инструментов
+3. **Ориентированными на пользователя**: Описывайте результаты с точки зрения пользователя/бизнеса, а не внутренние аспекты системы
+4. **Верифицируемыми**: Могут быть проверены/подтверждены без знания деталей реализации
 
-**Good examples**:
+**Хорошие примеры**:
 
-- "Users can complete checkout in under 3 minutes"
-- "System supports 10,000 concurrent users"
-- "95% of searches return results in under 1 second"
-- "Task completion rate improves by 40%"
+- "Пользователи могут завершить оформление заказа менее чем за 3 минуты"
+- "Система поддерживает 10 000 одновременных пользователей"
+- "95% поисковых запросов возвращают результаты менее чем за 1 секунду"
+- "Процент завершения задач улучшается на 40%"
 
-**Bad examples** (implementation-focused):
+**Плохие примери** (с привязкой к реализации):
 
-- "API response time is under 200ms" (too technical, use "Users see results instantly")
-- "Database can handle 1000 TPS" (implementation detail, use user-facing metric)
-- "React components render efficiently" (framework-specific)
-- "Redis cache hit rate above 80%" (technology-specific)
+- "Время ответа API менее 200 мс" (слишком техническое, лучше "Пользователи видят результаты мгновенно")
+- "База данных обрабатывает 1000 TPS" (деталь реализации, используйте метрику, ориентированную на пользователя)
+- "React-компоненты рендерятся эффективно" (привязка к фреймворку)
+- "Коэффициент попаданий в кэш Redis выше 80%" (привязка к технологии)

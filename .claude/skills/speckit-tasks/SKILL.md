@@ -1,202 +1,202 @@
 ---
 name: "speckit-tasks"
-description: "Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts."
-argument-hint: "Optional task generation constraints"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+description: "Генерация практичного, упорядоченного по зависимостям tasks.md для функции на основе доступных артефактов проектирования."
+argument-hint: "Необязательные ограничения для генерации задач"
+compatibility: "Требуется структура проекта spec-kit с каталогом .specify/"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/tasks.md"
-user-invocable: true
-disable-model-invocation: false
+  user-invocable: true
+  disable-model-invocation: false
 ---
 
 
-## User Input
+## Ввод пользователя
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+Вы **ОБЯЗАНЫ** учесть ввод пользователя перед продолжением (если он не пуст).
 
-## Pre-Execution Checks
+## Проверки перед выполнением
 
-**Check for extension hooks (before tasks generation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_tasks` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**Проверка хуков расширений (перед генерацией задач)**:
+- Проверьте, существует ли файл `.specify/extensions.yml` в корне проекта.
+- Если он существует, прочитайте его и найдите записи под ключом `hooks.before_tasks`
+- Если YAML не удаётся разобрать или он некорректен, пропустите проверку хуков без уведомлений и продолжайте как обычно
+- Отфильтруйте хуки, у которых `enabled` явно равно `false`. Хуки без поля `enabled` считаются включёнными по умолчанию.
+- Для каждого оставшегося хука **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+  - Если у хука нет поля `condition`, или оно null/пустое, считайте хук исполняемым
+  - Если хук определяет непустое `condition`, пропустите хук и оставьте вычисление условия реализации HookExecutor
+- При формировании slash-команд из имён команд хуков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+- Для каждого исполняемого хука выведите следующее в зависимости от его флага `optional`:
+  - **Необязательный хук** (`optional: true`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+    **Необязательный пред-хук**: {extension}
+    Команда: `/{command}`
+    Описание: {description}
 
-    Prompt: {prompt}
-    To execute: `/{command}`
+    Подсказка: {prompt}
+    Для выполнения: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **Обязательный хук** (`optional: false`):
     ```
-    ## Extension Hooks
+    ## Хуки расширений
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
+    **Автоматический пред-хук**: {extension}
+    Выполнение: `/{command}`
     EXECUTE_COMMAND: {command}
     
-    Wait for the result of the hook command before proceeding to the Outline.
+    Дождитесь результата выполнения команды хука перед переходом к Плану.
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомлений
 
-## Outline
+## План
 
-1. **Setup**: Run `.specify/scripts/powershell/setup-tasks.ps1 -Json` from repo root and parse FEATURE_DIR, TASKS_TEMPLATE, and AVAILABLE_DOCS list. `FEATURE_DIR` and `TASKS_TEMPLATE` must be absolute paths when provided. `AVAILABLE_DOCS` is a list of document names/relative paths available under `FEATURE_DIR` (for example `research.md` or `contracts/`). For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **Настройка**: Запустите `.specify/scripts/powershell/setup-tasks.ps1 -Json` из корня репозитория и разберите FEATURE_DIR, TASKS_TEMPLATE и список AVAILABLE_DOCS. `FEATURE_DIR` и `TASKS_TEMPLATE` должны быть абсолютными путями, если указаны. `AVAILABLE_DOCS` — это список имён/относительных путей документов, доступных в `FEATURE_DIR` (например, `research.md` или `contracts/`). Для одинарных кавычек в аргументах, таких как "I'm Groot", используйте экранирование: например, 'I'\''m Groot' (или двойные кавычки, если возможно: "I'm Groot").
 
-2. **Load design documents**: Read from FEATURE_DIR:
-   - **Required**: plan.md (tech stack, libraries, structure), spec.md (user stories with priorities)
-   - **Optional**: data-model.md (entities), contracts/ (interface contracts), research.md (decisions), quickstart.md (test scenarios)
-   - Note: Not all projects have all documents. Generate tasks based on what's available.
+2. **Загрузка проектных документов**: Прочитайте из FEATURE_DIR:
+   - **Обязательные**: plan.md (стек технологий, библиотеки, структура), spec.md (пользовательские истории с приоритетами)
+   - **Необязательные**: data-model.md (сущности), contracts/ (контракты интерфейсов), research.md (решения), quickstart.md (тестовые сценарии)
+   - Примечание: Не во всех проектах есть все документы. Генерируйте задачи на основе того, что доступно.
 
-3. **Execute task generation workflow**:
-   - Load plan.md and extract tech stack, libraries, project structure
-   - Load spec.md and extract user stories with their priorities (P1, P2, P3, etc.)
-   - If data-model.md exists: Extract entities and map to user stories
-   - If contracts/ exists: Map interface contracts to user stories
-   - If research.md exists: Extract decisions for setup tasks
-   - Generate tasks organized by user story (see Task Generation Rules below)
-   - Generate dependency graph showing user story completion order
-   - Create parallel execution examples per user story
-   - Validate task completeness (each user story has all needed tasks, independently testable)
+3. **Выполнение рабочего процесса генерации задач**:
+   - Загрузите plan.md и извлеките стек технологий, библиотеки, структуру проекта
+   - Загрузите spec.md и извлеките пользовательские истории с их приоритетами (P1, P2, P3 и т.д.)
+   - Если data-model.md существует: Извлеките сущности и свяжите их с пользовательскими историями
+   - Если contracts/ существует: Свяжите контракты интерфейсов с пользовательскими историями
+   - Если research.md существует: Извлеките решения для задач настройки
+   - Сгенерируйте задачи, организованные по пользовательским историям (см. Правила генерации задач ниже)
+   - Сгенерируйте граф зависимостей, показывающий порядок завершения пользовательских историй
+   - Создайте примеры параллельного выполнения для каждой пользовательской истории
+   - Проверьте полноту задач (каждая пользовательская история имеет все необходимые задачи, независимо тестируема)
 
-4. **Generate tasks.md**: Read the tasks template from TASKS_TEMPLATE (from the JSON output above) and use it as structure. If TASKS_TEMPLATE is empty, fall back to `.specify/templates/tasks-template.md`. Fill with:
-   - Correct feature name from plan.md
-   - Phase 1: Setup tasks (project initialization)
-   - Phase 2: Foundational tasks (blocking prerequisites for all user stories)
-   - Phase 3+: One phase per user story (in priority order from spec.md)
-   - Each phase includes: story goal, independent test criteria, tests (if requested), implementation tasks
-   - Final Phase: Polish & cross-cutting concerns
-   - All tasks must follow the strict checklist format (see Task Generation Rules below)
-   - Clear file paths for each task
-   - Dependencies section showing story completion order
-   - Parallel execution examples per story
-   - Implementation strategy section (MVP first, incremental delivery)
+4. **Генерация tasks.md**: Прочитайте шаблон задач из TASKS_TEMPLATE (из JSON-вывода выше) и используйте его как структуру. Если TASKS_TEMPLATE пуст, используйте `.specify/templates/tasks-template.md`. Заполните:
+   - Корректное имя функции из plan.md
+   - Фаза 1: Задачи настройки (инициализация проекта)
+   - Фаза 2: Фундаментальные задачи (блокирующие предварительные условия для всех пользовательских историй)
+   - Фаза 3+: Одна фаза на пользовательскую историю (в порядке приоритета из spec.md)
+   - Каждая фаза включает: цель истории, критерии независимого тестирования, тесты (если запрошены), задачи реализации
+   - Финальная фаза: Доработка и сквозные задачи
+   - Все задачи должны строго следовать формату чек-листа (см. Правила генерации задач ниже)
+   - Чёткие пути файлов для каждой задачи
+   - Раздел зависимостей, показывающий порядок завершения историй
+   - Примеры параллельного выполнения для каждой истории
+   - Раздел стратегии реализации (сначала MVP, инкрементальная поставка)
 
-5. **Report**: Output path to generated tasks.md and summary:
-   - Total task count
-   - Task count per user story
-   - Parallel opportunities identified
-   - Independent test criteria for each story
-   - Suggested MVP scope (typically just User Story 1)
-   - Format validation: Confirm ALL tasks follow the checklist format (checkbox, ID, labels, file paths)
+5. **Отчёт**: Выведите путь к сгенерированному tasks.md и сводку:
+   - Общее количество задач
+   - Количество задач по пользовательским историям
+   - Найденные возможности для параллельного выполнения
+   - Критерии независимого тестирования для каждой истории
+   - Предлагаемый объём MVP (обычно только Пользовательская история 1)
+   - Валидация формата: Подтвердите, что ВСЕ задачи следуют формату чек-листа (чекбокс, ID, метки, пути файлов)
 
-6. **Check for extension hooks**: After tasks.md is generated, check if `.specify/extensions.yml` exists in the project root.
-   - If it exists, read it and look for entries under the `hooks.after_tasks` key
-   - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-   - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-   - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-     - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-     - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-   - When constructing slash commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit`.
-   - For each executable hook, output the following based on its `optional` flag:
-     - **Optional hook** (`optional: true`):
+6. **Проверка хуков расширений**: После генерации tasks.md проверьте, существует ли `.specify/extensions.yml` в корне проекта.
+   - Если он существует, прочитайте его и найдите записи под ключом `hooks.after_tasks`
+   - Если YAML не удаётся разобрать или он некорректен, пропустите проверку хуков без уведомлений и продолжайте как обычно
+   - Отфильтруйте хуки, у которых `enabled` явно равно `false`. Хуки без поля `enabled` считаются включёнными по умолчанию.
+   - Для каждого оставшегося хука **не** пытайтесь интерпретировать или вычислять выражения `condition`:
+     - Если у хука нет поля `condition`, или оно null/пустое, считайте хук исполняемым
+     - Если хук определяет непустое `condition`, пропустите хук и оставьте вычисление условия реализации HookExecutor
+   - При формировании slash-команд из имён команд хуков заменяйте точки (`.`) на дефисы (`-`). Например, `speckit.git.commit` → `/speckit-git-commit`.
+   - Для каждого исполняемого хука выведите следующее в зависимости от его флага `optional`:
+     - **Необязательный хук** (`optional: true`):
        ```
-       ## Extension Hooks
+       ## Хуки расширений
 
-       **Optional Hook**: {extension}
-       Command: `/{command}`
-       Description: {description}
+       **Необязательный хук**: {extension}
+       Команда: `/{command}`
+       Описание: {description}
 
-       Prompt: {prompt}
-       To execute: `/{command}`
+       Подсказка: {prompt}
+       Для выполнения: `/{command}`
        ```
-     - **Mandatory hook** (`optional: false`):
+     - **Обязательный хук** (`optional: false`):
        ```
-       ## Extension Hooks
+       ## Хуки расширений
 
-       **Automatic Hook**: {extension}
-       Executing: `/{command}`
+       **Автоматический хук**: {extension}
+       Выполнение: `/{command}`
        EXECUTE_COMMAND: {command}
        ```
-   - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+   - Если хуки не зарегистрированы или `.specify/extensions.yml` не существует, пропустите без уведомлений
 
-Context for task generation: $ARGUMENTS
+Контекст для генерации задач: $ARGUMENTS
 
-The tasks.md should be immediately executable - each task must be specific enough that an LLM can complete it without additional context.
+tasks.md должен быть готов к немедленному выполнению — каждая задача должна быть достаточно конкретной, чтобы LLM мог выполнить её без дополнительного контекста.
 
-## Task Generation Rules
+## Правила генерации задач
 
-**CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
+**ВАЖНО**: Задачи ДОЛЖНЫ быть организованы по пользовательским историям для обеспечения независимой реализации и тестирования.
 
-**Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
+**Тесты НЕОБЯЗАТЕЛЬНЫ**: Генерируйте тестовые задачи только если это явно запрошено в спецификации функции или если пользователь запрашивает подход TDD.
 
-### Checklist Format (REQUIRED)
+### Формат чек-листа (ОБЯЗАТЕЛЬНЫЙ)
 
-Every task MUST strictly follow this format:
+Каждая задача ДОЛЖНА строго следовать этому формату:
 
 ```text
-- [ ] [TaskID] [P?] [Story?] Description with file path
+- [ ] [TaskID] [P?] [Story?] Описание с путём к файлу
 ```
 
-**Format Components**:
+**Компоненты формата**:
 
-1. **Checkbox**: ALWAYS start with `- [ ]` (markdown checkbox)
-2. **Task ID**: Sequential number (T001, T002, T003...) in execution order
-3. **[P] marker**: Include ONLY if task is parallelizable (different files, no dependencies on incomplete tasks)
-4. **[Story] label**: REQUIRED for user story phase tasks only
-   - Format: [US1], [US2], [US3], etc. (maps to user stories from spec.md)
-   - Setup phase: NO story label
-   - Foundational phase: NO story label  
-   - User Story phases: MUST have story label
-   - Polish phase: NO story label
-5. **Description**: Clear action with exact file path
+1. **Чекбокс**: ВСЕГДА начинайте с `- [ ]` (markdown-чекбокс)
+2. **ID задачи**: Последовательный номер (T001, T002, T003...) в порядке выполнения
+3. **Маркер [P]**: Включайте ТОЛЬКО если задача распараллеливаема (разные файлы, нет зависимостей от незавершённых задач)
+4. **Метка [Story]**: ОБЯЗАТЕЛЬНА только для задач в фазах пользовательских историй
+   - Формат: [US1], [US2], [US3] и т.д. (соответствует пользовательским историям из spec.md)
+   - Фаза настройки: БЕЗ метки истории
+   - Фундаментальная фаза: БЕЗ метки истории
+   - Фазы пользовательских историй: ДОЛЖНЫ иметь метку истории
+   - Фаза доработки: БЕЗ метки истории
+5. **Описание**: Чёткое действие с точным путём к файлу
 
-**Examples**:
+**Примеры**:
 
-- ✅ CORRECT: `- [ ] T001 Create project structure per implementation plan`
-- ✅ CORRECT: `- [ ] T005 [P] Implement authentication middleware in src/middleware/auth.py`
-- ✅ CORRECT: `- [ ] T012 [P] [US1] Create User model in src/models/user.py`
-- ✅ CORRECT: `- [ ] T014 [US1] Implement UserService in src/services/user_service.py`
-- ❌ WRONG: `- [ ] Create User model` (missing ID and Story label)
-- ❌ WRONG: `T001 [US1] Create model` (missing checkbox)
-- ❌ WRONG: `- [ ] [US1] Create User model` (missing Task ID)
-- ❌ WRONG: `- [ ] T001 [US1] Create model` (missing file path)
+- ✅ ПРАВИЛЬНО: `- [ ] T001 Создать структуру проекта согласно плану реализации`
+- ✅ ПРАВИЛЬНО: `- [ ] T005 [P] Реализовать middleware аутентификации в src/middleware/auth.py`
+- ✅ ПРАВИЛЬНО: `- [ ] T012 [P] [US1] Создать модель User в src/models/user.py`
+- ✅ ПРАВИЛЬНО: `- [ ] T014 [US1] Реализовать UserService в src/services/user_service.py`
+- ❌ НЕПРАВИЛЬНО: `- [ ] Создать модель User` (отсутствует ID и метка истории)
+- ❌ НЕПРАВИЛЬНО: `T001 [US1] Создать модель` (отсутствует чекбокс)
+- ❌ НЕПРАВИЛЬНО: `- [ ] [US1] Создать модель User` (отсутствует ID задачи)
+- ❌ НЕПРАВИЛЬНО: `- [ ] T001 [US1] Создать модель` (отсутствует путь к файлу)
 
-### Task Organization
+### Организация задач
 
-1. **From User Stories (spec.md)** - PRIMARY ORGANIZATION:
-   - Each user story (P1, P2, P3...) gets its own phase
-   - Map all related components to their story:
-     - Models needed for that story
-     - Services needed for that story
-     - Interfaces/UI needed for that story
-     - If tests requested: Tests specific to that story
-   - Mark story dependencies (most stories should be independent)
+1. **Из пользовательских историй (spec.md)** — ОСНОВНАЯ ОРГАНИЗАЦИЯ:
+   - Каждая пользовательская история (P1, P2, P3...) получает свою фазу
+   - Свяжите все связанные компоненты с их историей:
+     - Модели, необходимые для этой истории
+     - Сервисы, необходимые для этой истории
+     - Интерфейсы/UI, необходимые для этой истории
+     - Если тесты запрошены: Тесты, специфичные для этой истории
+   - Отметьте зависимости историй (большинство историй должны быть независимыми)
 
-2. **From Contracts**:
-   - Map each interface contract → to the user story it serves
-   - If tests requested: Each interface contract → contract test task [P] before implementation in that story's phase
+2. **Из контрактов**:
+   - Свяжите каждый контракт интерфейса → с пользовательской историей, которую он обслуживает
+   - Если тесты запрошены: Каждый контракт интерфейса → задача контрактного теста [P] перед реализацией в фазе этой истории
 
-3. **From Data Model**:
-   - Map each entity to the user story(ies) that need it
-   - If entity serves multiple stories: Put in earliest story or Setup phase
-   - Relationships → service layer tasks in appropriate story phase
+3. **Из модели данных**:
+   - Свяжите каждую сущность с пользовательской историей(ями), которым она нужна
+   - Если сущность обслуживает несколько историй: Поместите в самую раннюю историю или в фазу настройки
+   - Отношения → задачи сервисного слоя в соответствующей фазе истории
 
-4. **From Setup/Infrastructure**:
-   - Shared infrastructure → Setup phase (Phase 1)
-   - Foundational/blocking tasks → Foundational phase (Phase 2)
-   - Story-specific setup → within that story's phase
+4. **Из настройки/инфраструктуры**:
+   - Общая инфраструктура → Фаза настройки (Фаза 1)
+   - Фундаментальные/блокирующие задачи → Фундаментальная фаза (Фаза 2)
+   - Специфичная для истории настройка → внутри фазы этой истории
 
-### Phase Structure
+### Структура фаз
 
-- **Phase 1**: Setup (project initialization)
-- **Phase 2**: Foundational (blocking prerequisites - MUST complete before user stories)
-- **Phase 3+**: User Stories in priority order (P1, P2, P3...)
-  - Within each story: Tests (if requested) → Models → Services → Endpoints → Integration
-  - Each phase should be a complete, independently testable increment
-- **Final Phase**: Polish & Cross-Cutting Concerns
+- **Фаза 1**: Настройка (инициализация проекта)
+- **Фаза 2**: Фундаментальные задачи (блокирующие предварительные условия — ДОЛЖНЫ быть завершены до пользовательских историй)
+- **Фаза 3+**: Пользовательские истории в порядке приоритета (P1, P2, P3...)
+  - Внутри каждой истории: Тесты (если запрошены) → Модели → Сервисы → Эндпоинты → Интеграция
+  - Каждая фаза должна быть полным, независимо тестируемым приращением
+- **Финальная фаза**: Доработка и сквозные задачи

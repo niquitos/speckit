@@ -1,0 +1,78 @@
+schema_version: "1.0"
+workflow:
+  id: "speckit"
+  name: "Полный цикл SDD"
+  version: "1.0.0"
+  author: "GitHub"
+  description: "Выполняет specify → plan → tasks → implement с контрольными точками ревью"
+
+requires:
+  # 0.8.5 — первый релиз с движковым разрешением значения
+  # ``integration: "auto"`` по умолчанию. Более старые версии обрабатывали "auto"
+  # как буквальный ключ интеграции и завершались ошибкой при диспетчеризации.
+  speckit_version: ">=0.8.5"
+  integrations:
+    # Четыре команды ниже (specify, plan, tasks, implement) являются основными
+    # командами spec-kit, предоставляемыми каждой интеграцией. Этот список —
+    # рекомендательный, неисчерпывающий указатель совместимости, следующий
+    # документированной схеме ``any: [...]`` — это НЕ замкнутое множество.
+    # Рабочий процесс выполняется с любой интеграцией, с которой был
+    # инициализирован проект, включая те, что не указаны ниже, при условии,
+    # что эта интеграция предоставляет четыре основные команды, на которые
+    # ссылаются в ``steps``.
+    any:
+      - "claude"
+      - "copilot"
+      - "gemini"
+      - "opencode"
+
+inputs:
+  spec:
+    type: string
+    required: true
+    prompt: "Опишите, что вы хотите создать"
+  integration:
+    type: string
+    default: "auto"
+    prompt: "Интеграция для использования (например, claude, copilot, gemini; 'auto' использует интеграцию, инициализированную в проекте)"
+  scope:
+    type: string
+    default: "full"
+    enum: ["full", "backend-only", "frontend-only"]
+
+steps:
+  - id: specify
+    command: speckit.specify
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+
+  - id: review-spec
+    type: gate
+    message: "Просмотрите сгенерированную спецификацию перед планированием."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: plan
+    command: speckit.plan
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+
+  - id: review-plan
+    type: gate
+    message: "Просмотрите план перед генерацией задач."
+    options: [approve, reject]
+    on_reject: abort
+
+  - id: tasks
+    command: speckit.tasks
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"
+
+  - id: implement
+    command: speckit.implement
+    integration: "{{ inputs.integration }}"
+    input:
+      args: "{{ inputs.spec }}"

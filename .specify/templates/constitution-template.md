@@ -1,50 +1,50 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Конституция [НАЗВАНИЕ_ПРОЕКТА]
+<!-- Пример: Конституция Spec, Конституция TaskFlow и т.д. -->
 
-## Core Principles
+## Основные принципы
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### [НАЗВАНИЕ_ПРИНЦИПА_1]
+<!-- Пример: I. Библиотеки прежде всего -->
+[ОПИСАНИЕ_ПРИНЦИПА_1]
+<!-- Пример: Каждая функция начинается как самостоятельная библиотека; Библиотеки должны быть самодостаточными, независимо тестируемыми, задокументированными; Чёткое назначение обязательно — никаких библиотек только для организации -->
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### [НАЗВАНИЕ_ПРИНЦИПА_2]
+<!-- Пример: II. CLI-интерфейс -->
+[ОПИСАНИЕ_ПРИНЦИПА_2]
+<!-- Пример: Каждая библиотека предоставляет функциональность через CLI; Протокол текстового ввода/вывода: stdin/args → stdout, ошибки → stderr; Поддержка JSON + человекочитаемых форматов -->
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### [НАЗВАНИЕ_ПРИНЦИПА_3]
+<!-- Пример: III. Тесты прежде всего (БЕЗ ИСКЛЮЧЕНИЙ) -->
+[ОПИСАНИЕ_ПРИНЦИПА_3]
+<!-- Пример: TDD обязательно: Тесты написаны → Пользователь утвердил → Тесты не проходят → Затем реализация; Цикл Red-Green-Refactor строго соблюдается -->
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### [НАЗВАНИЕ_ПРИНЦИПА_4]
+<!-- Пример: IV. Интеграционное тестирование -->
+[ОПИСАНИЕ_ПРИНЦИПА_4]
+<!-- Пример: Области, требующие интеграционных тестов: Контрактные тесты новых библиотек, Изменения контрактов, Межсервисное взаимодействие, Общие схемы -->
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### [НАЗВАНИЕ_ПРИНЦИПА_5]
+<!-- Пример: V. Наблюдаемость, VI. Версионирование и критические изменения, VII. Простота -->
+[ОПИСАНИЕ_ПРИНЦИПА_5]
+<!-- Пример: Текстовый I/O обеспечивает отлаживаемость; Структурированное логирование обязательно; Или: Формат MAJOR.MINOR.BUILD; Или: Начинайте просто, принципы YAGNI -->
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## [НАЗВАНИЕ_РАЗДЕЛА_2]
+<!-- Пример: Дополнительные ограничения, Требования безопасности, Стандарты производительности и т.д. -->
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+[СОДЕРЖИМОЕ_РАЗДЕЛА_2]
+<!-- Пример: Требования к технологическому стеку, стандарты соответствия, политики развёртывания и т.д. -->
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## [НАЗВАНИЕ_РАЗДЕЛА_3]
+<!-- Пример: Рабочий процесс разработки, Процесс ревью, Контроль качества и т.д. -->
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+[СОДЕРЖИМОЕ_РАЗДЕЛА_3]
+<!-- Пример: Требования к ревью кода, контрольные точки тестирования, процесс утверждения развёртывания и т.д. -->
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+## Управление
+<!-- Пример: Конституция имеет приоритет над всеми другими практиками; Поправки требуют документации, утверждения, плана миграции -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+[ПРАВИЛА_УПРАВЛЕНИЯ]
+<!-- Пример: Все PR/ревью должны проверять соответствие; Сложность должна быть обоснована; Используйте [ФАЙЛ_РУКОВОДСТВА] для руководства по разработке во время выполнения -->
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Версия**: [ВЕРСИЯ_КОНСТИТУЦИИ] | **Ратифицировано**: [ДАТА_РАТИФИКАЦИИ] | **Последняя поправка**: [ДАТА_ПОСЛЕДНЕЙ_ПОПРАВКИ]
+<!-- Пример: Версия: 2.1.1 | Ратифицировано: 2025-06-13 | Последняя поправка: 2025-07-16 -->

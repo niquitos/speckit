@@ -1,0 +1,62 @@
+# Конфигурация расширения Git-ветвления рабочего процесса
+# Копируется в .specify/extensions/git/git-config.yml при установке
+
+# Стратегия нумерации веток: "sequential" (001, 002, ...) или "timestamp" (YYYYMMDD-HHMMSS)
+branch_numbering: sequential
+
+# Сообщение коммита, используемое `git commit` при инициализации репозитория
+init_commit_message: "[Spec Kit] Начальный коммит"
+
+# Автоматический коммит до/после основных команд.
+# Установите "default" в true для включения для всех команд, затем переопределите для отдельных команд.
+# Каждый ключ может быть true/false. Сообщение можно настроить для каждой команды.
+auto_commit:
+  default: false
+  before_clarify:
+    enabled: false
+    message: "[Spec Kit] Сохранить прогресс перед уточнением"
+  before_plan:
+    enabled: false
+    message: "[Spec Kit] Сохранить прогресс перед планированием"
+  before_tasks:
+    enabled: false
+    message: "[Spec Kit] Сохранить прогресс перед генерацией задач"
+  before_implement:
+    enabled: false
+    message: "[Spec Kit] Сохранить прогресс перед реализацией"
+  before_checklist:
+    enabled: false
+    message: "[Spec Kit] Сохранить прогресс перед созданием чек-листа"
+  before_analyze:
+    enabled: false
+    message: "[Spec Kit] Сохранить прогресс перед анализом"
+  before_taskstoissues:
+    enabled: false
+    message: "[Spec Kit] Сохранить прогресс перед синхронизацией задач"
+  after_constitution:
+    enabled: false
+    message: "[Spec Kit] Добавить конституцию проекта"
+  after_specify:
+    enabled: false
+    message: "[Spec Kit] Добавить спецификацию"
+  after_clarify:
+    enabled: false
+    message: "[Spec Kit] Уточнить спецификацию"
+  after_plan:
+    enabled: false
+    message: "[Spec Kit] Добавить план реализации"
+  after_tasks:
+    enabled: false
+    message: "[Spec Kit] Добавить задачи"
+  after_implement:
+    enabled: false
+    message: "[Spec Kit] Прогресс реализации"
+  after_checklist:
+    enabled: false
+    message: "[Spec Kit] Добавить чек-лист"
+  after_analyze:
+    enabled: false
+    message: "[Spec Kit] Добавить отчёт об анализе"
+  after_taskstoissues:
+    enabled: false
+    message: "[Spec Kit] Синхронизировать задачи с issues"
